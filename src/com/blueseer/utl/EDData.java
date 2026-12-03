@@ -2017,14 +2017,14 @@ public class EDData {
                         " where sh_id >= " + "'" + fromnbr + "'" + 
                         " and sh_id <= " + "'" + tonbr + "'" +
                         " and sh_char2 = '1' " + 
-                        " and sh_status = '1' and cm_is856export = '1' ;");   
+                        " and cm_is856export = '1' ;");   
                 } else {
                  res = st.executeQuery("select sh_id from ship_mstr  " +
                         " inner join cm_mstr on cm_code = sh_cust " +  
                         " where sh_id >= " + "'" + fromnbr + "'" + 
                         " and sh_id <= " + "'" + tonbr + "'" +
                         " and sh_char2 = '1' " +
-                        " and sh_status = '1' and cm_is856export = '1'  " +
+                        " and cm_is856export = '1'  " +
                         " and sh_export_856 = '0' ;");   
                 }
                 

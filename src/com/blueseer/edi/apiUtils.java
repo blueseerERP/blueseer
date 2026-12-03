@@ -87,6 +87,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.DigestInputStream;
 import java.security.GeneralSecurityException;
+import java.security.InvalidKeyException;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -119,6 +120,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -131,6 +133,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.activation.DataHandler;
 import javax.crypto.BadPaddingException;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import javax.mail.BodyPart;
 import javax.mail.MessagingException;
 import javax.mail.Part;
@@ -1606,6 +1610,41 @@ public class apiUtils {
     }
     
     
+    
+    
+    
+    public static String calculateHmacHex(String algorithm, String key, String message) throws NoSuchAlgorithmException, InvalidKeyException {
+        if (algorithm == null || algorithm.isBlank()) {
+            algorithm = "HmacSHA256";
+        }
+        // 1. Wrap the secret key bytes in a SecretKeySpec
+        byte[] keyBytes = key.getBytes(StandardCharsets.UTF_8);
+        SecretKeySpec secretKeySpec = new SecretKeySpec(keyBytes, algorithm);
+
+        // 2. Initialize the Mac instance with the chosen algorithm
+        Mac mac = Mac.getInstance(algorithm);
+        mac.init(secretKeySpec);
+
+        // 3. Compute the HMAC bytes and convert to lowercase hex
+        byte[] hmacBytes = mac.doFinal(message.getBytes(StandardCharsets.UTF_8));
+        return HexFormat.of().formatHex(hmacBytes);
+    }
+    
+    public static boolean verifyHmacHex(String algorithm, String key, String message, String expectedHex)
+            throws NoSuchAlgorithmException, InvalidKeyException {
+        byte[] expectedBytes = HexFormat.of().parseHex(expectedHex);
+        
+        if (algorithm == null || algorithm.isBlank()) {
+            algorithm = "HmacSHA256";
+        }
+        
+        SecretKeySpec secretKeySpec = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), algorithm);
+        Mac mac = Mac.getInstance(algorithm);
+        mac.init(secretKeySpec);
+        byte[] actualBytes = mac.doFinal(message.getBytes(StandardCharsets.UTF_8));
+
+        return MessageDigest.isEqual(expectedBytes, actualBytes);
+    }
     
     public static String hashdigest(byte[] indata, String algo) {
         String x;
