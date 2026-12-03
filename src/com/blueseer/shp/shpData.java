@@ -2370,7 +2370,7 @@ public class shpData {
     public static void _updateShipperStatus(String shipper, Date effdate, Connection bscon) throws SQLException {
         Statement st = bscon.createStatement();
         st.executeUpdate(
-             " update ship_mstr set sh_status = '1', sh_confdate = " + "'" + setDateDB(effdate) + "'" +
+             " update ship_mstr set sh_status = '1', sh_char2 = '1', sh_confdate = " + "'" + setDateDB(effdate) + "'" +  // sh_char2 must be 'complete' if confirming
              " where sh_id = " + "'" + shipper + "'" + ";" );
         st.close();
    }

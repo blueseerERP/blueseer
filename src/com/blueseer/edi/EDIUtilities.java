@@ -32,6 +32,7 @@ import static bsmf.MainFrame.bslog;
 import static bsmf.MainFrame.tags;
 import static com.blueseer.ctr.cusData.addCustMstrMass;
 import static com.blueseer.edi.EDI.generate997;
+import static com.blueseer.edi.apiUtils.calculateHmacHex;
 import static com.blueseer.edi.apiUtils.calculateMIC;
 import static com.blueseer.edi.apiUtils.hashdigest;
 import static com.blueseer.edi.apiUtils.hashdigestString;
@@ -57,6 +58,8 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.GeneralSecurityException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.security.Security;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -328,6 +331,9 @@ public class EDIUtilities extends javax.swing.JPanel {
                 }
                 if (util.equals("7")) {
                     verifyHashSignature(b);
+                }
+                if (util.equals("8")) {
+                    calculateHMAC(b);
                 }
             } else { // no period to split...must be blank or malformed selection element
                resetVariables();
@@ -982,6 +988,73 @@ public class EDIUtilities extends javax.swing.JPanel {
         
     }
     
+    public void calculateHMAC(boolean input) {
+        
+        if (!input) {
+        String seckey = bsmf.MainFrame.input("secret key: ");
+        
+        
+        taoutput.setText("");
+        String mic = "";
+        String x = "";
+        
+        if (tainput.getText().isEmpty()) {    
+        File file = getfile("open target file");
+        taoutput.setText("");
+        tainput.setText("");
+        // executeTask(ddtable.getSelectedItem().toString(), null, "");
+        if (file != null && file.exists()) {
+                try {  
+                    BufferedReader f = new BufferedReader(new FileReader(file, StandardCharsets.UTF_8));
+                     char[] cbuf = new char[(int) file.length()];
+                     f.read(cbuf); 
+                     f.close();
+                    
+                     StringBuilder docstring = new StringBuilder();
+                    for (int i = 0; i < cbuf.length; i++) {
+                        docstring.append(cbuf[i]);
+                    }
+                    tainput.setText(docstring.toString());
+                  //  lines = Files.readAllLines(file.toPath());
+                    /*
+                    for (String segment : lines ) {
+                        tainput.append(segment);
+                        tainput.append("\n");
+                    }
+                    */
+                    tainput.setCaretPosition(0);
+                    panelinput.setVisible(true);
+                    
+                    
+                } catch (MalformedInputException m) {
+                    bslog(m);
+                    bsmf.MainFrame.show("Input file may not be UTF-8 encoded");
+                } catch (IOException ex) {
+                    bslog(ex);
+                    bsmf.MainFrame.show("Error...check data/app.log");
+                }   
+        }
+        } // if tainput is empty   
+        
+        
+        if (! tainput.getText().isEmpty()) {
+            try {
+                x = calculateHmacHex(null, seckey, tainput.getText());
+            } catch (NoSuchAlgorithmException ex) {
+                bslog(ex);
+                bsmf.MainFrame.show("Error...no such algorithm");
+            } catch (InvalidKeyException ex) {
+                bslog(ex);
+                    bsmf.MainFrame.show("Error...invalid key");
+            }
+            
+            taoutput.setText(x + "\n");
+         }
+        
+        }
+        
+    }
+    
     
     /**
      * This method is called from within the constructor to initialize the form.
@@ -1041,7 +1114,7 @@ public class EDIUtilities extends javax.swing.JPanel {
         jPanel1.setName("panelmain"); // NOI18N
         jPanel1.setPreferredSize(new java.awt.Dimension(1103, 625));
 
-        ddtable.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "1.  determine hex value of delimiters in X12 file", "2.  convert delimiter from original to newline in X12 file", "3.  count occurrences of hex character", "4.  get SHA-1 MIC/Digest of content", "5.  decrypt PGP file with passphrase and keyfile", "6.  create 997 from inbound envelope", "7.  verify hash signature" }));
+        ddtable.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "1.  determine hex value of delimiters in X12 file", "2.  convert delimiter from original to newline in X12 file", "3.  count occurrences of hex character", "4.  get SHA-1 MIC/Digest of content", "5.  decrypt PGP file with passphrase and keyfile", "6.  create 997 from inbound envelope", "7.  verify hash signature", "8.  calculate HMAC (HmacSHA256)" }));
         ddtable.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 ddtableActionPerformed(evt);
