@@ -6138,17 +6138,20 @@ public class EDData {
             } else {
               con = DriverManager.getConnection(url + db, user, pass);  
             }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-                
-               res = st.executeQuery("SELECT edx_id, edx_sender, edx_receiver, edx_ts, edx_indoctype, edx_outdoctype, edx_infile, " +
+            PreparedStatement st = con.prepareStatement("SELECT edx_id, edx_sender, edx_receiver, edx_ts, edx_indoctype, edx_outdoctype, edx_infile, " +
                    " coalesce(elg_severity,'success') as detstatus " +
                     " FROM edi_idx  " +
                     " left outer join edi_log on elg_comkey = edx_comkey and elg_severity = 'error' " +
-                    " where edx_site = " + "'" + site + "'" +        
-                    " AND edx_ts >= " + "'" + fromdate + " 00:00:00" + "'" +
-                    " AND edx_ts <= " + "'" + todate  + " 23:59:59" + "'" + " order by edx_id desc ;" ) ;
+                    " where edx_site = ? " +
+                    " AND edx_ts >= ? " +
+                    " AND edx_ts <= ? order by edx_id desc ;");
+            st.setString(1, site);
+            st.setString(2, fromdate + " 00:00:00");
+            st.setString(3, todate + " 23:59:59");
+            ResultSet res = null;
+            try {
+                
+               res = st.executeQuery();
                    
                    org.json.simple.JsonArray json = new org.json.simple.JsonArray();
                     ResultSetMetaData rsmd = res.getMetaData(); 
