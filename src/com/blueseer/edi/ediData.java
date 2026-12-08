@@ -4887,31 +4887,18 @@ public class ediData {
     }
     
     public static String getEDITransBrowseDetail(String comkey, String idxkey) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            
-            try{
-                if (idxkey.equals("0")) {
-                 res = st.executeQuery("select elg_id, elg_comkey, elg_idxnbr, elg_severity, elg_desc, elg_ts from edi_log " +
-                        " where elg_comkey = " + "'" + comkey + "'" +
-                        ";");   
-                } else {
-                 res = st.executeQuery("select elg_id, elg_comkey, elg_idxnbr, elg_severity, elg_desc, elg_ts from edi_log " +
-                        " where elg_comkey = " + "'" + comkey + "'" +
-                        " and elg_idxnbr = " + "'" + idxkey + "'" +
-                        ";");   
-                }
-                    
-                 
+        JSONArray jsonarray = new JSONArray();        
+        String sql;
+        if (idxkey.equals("0")) {
+        sql = "select elg_id, elg_comkey, elg_idxnbr, elg_severity, elg_desc, elg_ts from edi_log where elg_comkey = ?;";
+        } else {
+         sql = "select elg_id, elg_comkey, elg_idxnbr, elg_severity, elg_desc, elg_ts from edi_log where elg_comkey = ? and elg_idxnbr = ?;";   
+        }
+        try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection());
+            PreparedStatement ps = con.prepareStatement(sql);) {
+            ps.setString(1, comkey);
+            ps.setString(2, idxkey);
+             try (ResultSet res = ps.executeQuery();) {
                     while (res.next()) {
                         JSONArray rowArray = new JSONArray(); 
                         rowArray.put(res.getString("elg_id"));
@@ -4921,20 +4908,12 @@ public class ediData {
                         rowArray.put(res.getString("elg_ts"));
                         jsonarray.put(rowArray);
                     }
-           }
-            catch (SQLException s){
-                 MainFrame.bslog(s);
-             } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
             }
+        } catch (SQLException s) {   
+	       MainFrame.bslog(s);  
         }
-        catch (Exception e){
-            MainFrame.bslog(e);
-            
-        }
-       return jsonarray.toString(); 
+    return jsonarray.toString(); 
+      
     }
     
     public static String getAPILogView(String apiid, String site, String fromdate, String todate) {
@@ -5601,39 +5580,22 @@ public class ediData {
     
     public static String getEDIMetaValue(String id, String type, String key) {
          String x = "";
-         try{
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
+         String sql = "select edim_value from edi_meta where " +
+                        " edim_id = ? and edim_type = ? and edim_key = ? order by edim_value;";
+          try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection());
+            PreparedStatement ps = con.prepareStatement(sql);) {
+            ps.setString(1, id);
+            ps.setString(2, type);
+            ps.setString(3, key);
+             try (ResultSet res = ps.executeQuery();) {
+                    while (res.next()) {
+                        x = res.getString("edim_value"); 
+                    }
             }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-
-                res = st.executeQuery("select edim_value from edi_meta where " +
-                        " edim_id = " + "'" + id + "'" + " AND " +
-                        " edim_type = " + "'" + type + "'" + " AND " +
-                        " edim_key = " + "'" + key + "'" +
-                        " order by edim_value;" );
-               while (res.next()) {
-                x = res.getString("edim_value");                    
-                }
-               
-           }
-            catch (SQLException s){
-                MainFrame.bslog(s);
-            } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
+        } catch (SQLException s) {   
+	       MainFrame.bslog(s);  
         }
-        }
-        catch (Exception e){
-            MainFrame.bslog(e);
-        }
+         
         return x;
         
     }   
