@@ -257,77 +257,50 @@ public class OVData {
 
    
     public static boolean isUserDefined(String myuser) {
-       boolean r = false;
-       try{
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            PreparedStatement ps = null;
-            ResultSet res = null;
-            try{
-                String sql = "SELECT user_id FROM  user_mstr where user_id = ? ;";
-                ps = con.prepareStatement(sql);
-                ps.setString(1, myuser);
-                res = ps.executeQuery();
-                if (res.isBeforeFirst()) {
-                     r = true;
-                }
-           }
-            catch (SQLException s){
-               MainFrame.bslog(s);
-               
-            } finally {
-                if (res != null) res.close();
-                if (ps != null) ps.close();
-                if (con != null) con.close();
-            }
-        }
        
-        catch (Exception e){
-            MainFrame.bslog(e);
-        }
+        boolean r = false;
+        String q = "SELECT user_id FROM  user_mstr where user_id = ? ";
 
+        try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement ps = con.prepareStatement(q)) {
 
-       return r;
-    }
-   
-      
-    public static ArrayList<String> getusermstrlist() {
-        ArrayList myarray = new ArrayList();
-      
-        try{
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try{
-            
-                res = st.executeQuery("select user_id from user_mstr order by user_id;");
-               while (res.next()) {
-                    myarray.add(res.getString("user_id"));
+            ps.setString(1, myuser);
+
+            try (ResultSet res = ps.executeQuery()) {
+                if (res.next()) { 
+                    r = true;
                 }
-           }
-            catch (SQLException s){
-                 MainFrame.bslog(s);
             }
-            finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               if (con != null) con.close();
-            }
-        }
-        catch (Exception e){
+
+        } catch (Exception e) {
             MainFrame.bslog(e);
         }
-        return myarray;
+
+        return r;  
+      
+    }
+         
+    public static ArrayList<String> getusermstrlist() {
+             
+        ArrayList a = new ArrayList();
+      
+        String q = "select user_id from user_mstr order by user_id; ";
+
+        try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement ps = con.prepareStatement(q)) {
+
+            try (ResultSet res = ps.executeQuery()) {
+                while (res.next()) {
+                    a.add(res.getString("user_id"));
+                }
+            }
+
+        } catch (Exception e) {
+            MainFrame.bslog(e);
+        }
+
+        return a;  
+        
         
     }
     
@@ -609,9 +582,6 @@ public class OVData {
                 
                 boolean proceed = true;
                 int i = 0;
-                boolean canadd = false;
-                ArrayList<String> perms = new ArrayList();
-                
                 
                 if (tosite.compareTo(fromsite) == 0) {
                     bsmf.MainFrame.show("Cannot overwrite site with same site");
@@ -643,12 +613,7 @@ public class OVData {
                                 ");"
                                 );
                     }
-                    
-                  
-                 /* st.executeUpdate("insert into site_mstr (site_site, site_logo, site_iv_jasper, site_sh_jasper, site_po_jasper, site_or_jasper, site_pos_jasper ) " +
-                          " values ( select " + "'" + tosite + "'" + ", f.site_logo, f.site_iv_jasper, f.site_sh_jasper, f.site_po_jasper, f.site_or_jasper, f.site_pos_jasper " +
-                          " from site_mstr f where f.site_site = " + "'" + fromsite + "'" + ")"  );
-                  */
+                
                 }  // if proceed
             } catch (SQLException s) {
                 MainFrame.bslog(s);
@@ -778,74 +743,7 @@ public class OVData {
         }  
          return mystring;
        }
-     
-    public static String sampleStringJoin(String menu, String thisuser) {
-        String mystring = "";  // 0 = unassigned; 1 = already unassigned; 2 = error
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-
-                int i = 0;
-                String[] permlist = null;
-                String newperms = "";
-                boolean candelete = false;
-
-                ArrayList<String> users = new ArrayList();
-                ArrayList<String> perms = new ArrayList();
-
-                res = st.executeQuery("SELECT user_perms FROM  user_mstr where user_id = " + "'" + thisuser + "'" + ";");
-                while (res.next()) {
-                    permlist = res.getString("user_perms").split(",");
-                }
-                for (String myperm : permlist) {
-                    if (myperm.toLowerCase().equals(menu.toLowerCase())) {
-                        candelete = true;
-                    } else {
-                        newperms += myperm + ",";
-                    }
-                }
-                if (candelete) {
-                    st.executeUpdate("update user_mstr set "
-                            + "user_perms = " + "'" + newperms.substring(0, newperms.length() - 1) + "'"
-                            + " where user_id = " + "'" + thisuser + "'"
-                            + ";");
-
-                    mystring = "0";
-                } else {
-
-                    mystring = "1";
-                }
-
-            } // if proceed
-            catch (SQLException s) {
-                MainFrame.bslog(s);
-                mystring = "2";
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                if (con != null) {
-                    con.close();
-                }
-            }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
-            mystring = "2";
-        }
-        return mystring;
-    }
-
+       
     public static String deleteMenuToUser(String menu, String thisuser) {
         if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
             ArrayList<String[]> list = new ArrayList<String[]>();
@@ -7495,36 +7393,25 @@ public class OVData {
     }
 
     public static String getPriceGroupCodeFromCust(String custcode) {
-       String myreturn = "";
-        try{
+        String r = "";
+        String q = "SELECT cm_price_code FROM cm_mstr WHERE cm_code = ?";
 
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try{
-                res = st.executeQuery("select cm_price_code from cm_mstr where cm_code = " + "'" + custcode + "'" + ";");
-               while (res.next()) {
-                    myreturn = res.getString("cm_price_code");
+        try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement ps = con.prepareStatement(q)) {
+
+            ps.setString(1, custcode);
+
+            try (ResultSet res = ps.executeQuery()) {
+                if (res.next()) { 
+                    r = res.getString("cm_price_code");
                 }
-
-           }
-            catch (SQLException s){
-                 bslog(s);
-            } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
             }
-        }
-        catch (Exception e){
+
+        } catch (Exception e) {
             MainFrame.bslog(e);
         }
-        return myreturn;
+
+        return r;
 
     }
 
@@ -7752,50 +7639,44 @@ public class OVData {
                 return false;
             }
         }       
+       
        boolean isValid = false;
        String pricecode = "";
-      
-        try{
+        String sql1 = "select cm_price_code from cm_mstr where cm_code = ?;";
+        String sql2 = "select cpr_price from cpr_mstr where cpr_cust = ? " + 
+                                          " AND cpr_item = ?" + 
+                                          " AND cpr_uom = ?" + 
+                                          " AND cpr_curr = ? "  +
+                                          " AND cpr_type = 'LIST' "+ ";";
+        try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection());
+            PreparedStatement ps1 = con.prepareStatement(sql1);
+            PreparedStatement ps2 = con.prepareStatement(sql2);) {
+            ps1.setString(1, entity);
             
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
+            try (ResultSet res = ps1.executeQuery();) {
+                    while (res.next()) {
+                        pricecode = res.getString("cm_price_code");
+                    }
             }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try{
-                    res = st.executeQuery("select cm_price_code from cm_mstr where cm_code = " + "'" + entity + "'" + ";");
-                     while (res.next()) {
-                       pricecode = res.getString("cm_price_code");
-                    }     
-                      // if there is no pricecode....it defaults to billto
-                     if (! pricecode.isEmpty()) {
-                         entity = pricecode;
-                     }
-
-                    res = st.executeQuery("select cpr_price from cpr_mstr where cpr_cust = " + "'" + entity + "'" + 
-                                          " AND cpr_item = " + "'" + item + "'" +
-                                          " AND cpr_uom = " + "'" + uom + "'" +
-                                          " AND cpr_curr = " + "'" + curr + "'" +
-                                          " AND cpr_type = 'LIST' "+ ";");
-                   while (res.next()) {
-                       isValid = true;
-                   }
-                
-               
-           }
-            catch (SQLException s){
-                 MainFrame.bslog(s);
-            } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
+            
+            if (! pricecode.isEmpty()) {
+                entity = pricecode;
             }
-        }
-        catch (Exception e){
-            MainFrame.bslog(e);
+            
+            ps2.setString(1, entity);
+            ps2.setString(2, item);
+            ps2.setString(3, uom);
+            ps2.setString(4, curr);
+            
+            try (ResultSet res = ps2.executeQuery();) {
+                    while (res.next()) {
+                        isValid = true;
+                    }
+            }
+            
+            
+        } catch (SQLException s) {   
+	       MainFrame.bslog(s);  
         }
         return isValid;
         
