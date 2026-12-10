@@ -843,32 +843,13 @@ public class farData {
         }
         return jsonarray.toString(); 
     }
-    
+        
     public static String getARAgingView(String[] keys) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {  
-                 
-                int i = 0;
-                double dol = 0;
-                double qty = 0;
-                 ArrayList custs = cusData.getcustmstrlistBetween(keys[0], keys[1]);
-                 String custname = "";
-                 for (int j = 0; j < custs.size(); j++) {
-                 custname = cusData.getCustName(custs.get(j).toString());
-                 // init for new cust
-                 i = 0;
-                 
-                 if (bsmf.MainFrame.dbtype.equals("sqlite")) {
-                     res = st.executeQuery("SELECT ar_cust, cm_name, " +
+         
+         String sql;
+         JSONArray jsonarray = new JSONArray();
+         if (bsmf.MainFrame.dbtype.equals("sqlite")) {
+                    sql = "SELECT ar_cust, cm_name, " +
                         " sum(case when ar_duedate > date() then ar_open_amt else 0 end) as '0', " +
                         " sum(case when ar_duedate <= date() and ar_duedate > date() - date(date(), '+30 day') then ar_open_amt else 0 end) as '30', " +
                         " sum(case when ar_duedate <= date() - date(date(), '+30 day') and ar_duedate > date(date(), '+60 day') then ar_open_amt else 0 end) as '60', " +
@@ -876,12 +857,12 @@ public class farData {
                         " sum(case when ar_duedate <= date() - date(date(), '+90 day') then ar_open_amt else 0 end) as '90p' " +
                         " FROM  ar_mstr " +
                         " inner join cm_mstr on cm_code = ar_cust " +
-                        " where ar_cust = " + "'" + custs.get(j) + "'" + 
+                        " where ar_cust = ? " +
                         " AND ar_status = 'o' " +
-                        " AND ar_site = " + "'" + keys[2] + "'" +
-                         " group by ar_cust, cm_name order by ar_cust;");
+                        " AND ar_site = ? " +
+                         " group by ar_cust, cm_name order by ar_cust;";
                  }  else {
-                 res = st.executeQuery("SELECT ar_cust, cm_name, " +
+                 sql = "SELECT ar_cust, cm_name, " +
                         " sum(case when ar_duedate > curdate() then ar_open_amt else 0 end) as '0', " +
                         " sum(case when ar_duedate <= curdate() and ar_duedate > curdate() - interval 30 day then ar_open_amt else 0 end) as '30', " +
                         " sum(case when ar_duedate <= curdate() - interval 30 day and ar_duedate > curdate() - interval 60 day then ar_open_amt else 0 end) as '60', " +
@@ -889,61 +870,61 @@ public class farData {
                         " sum(case when ar_duedate <= curdate() - interval 90 day then ar_open_amt else 0 end) as '90p' " +
                         " FROM  ar_mstr " +
                         " inner join cm_mstr on cm_code = ar_cust " +
-                         " where ar_cust = " + "'" + custs.get(j) + "'" + 
+                         " where ar_cust = ? " +
                         " AND ar_status = 'o' " +
-                        " AND ar_site = " + "'" + keys[2] + "'" +         
-                         " group by ar_cust, cm_name order by ar_cust;");
+                        " AND ar_site = ? " +       
+                         " group by ar_cust, cm_name order by ar_cust;";
                  }
-                  while (res.next()) {
-                   dol = dol + (res.getDouble("0") + res.getDouble("30") + res.getDouble("60") + res.getDouble("90") + res.getDouble("90p") );
-                   qty = qty + 0;
-                    i++;
+        try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection());
+            PreparedStatement ps = con.prepareStatement(sql);) {
+            
+            double dol = 0;
+            double qty = 0;
+            int recs;
+            ArrayList custs = cusData.getcustmstrlistBetween(keys[0], keys[1]);
+                String custname;
+                for (int j = 0; j < custs.size(); j++) {
+                    recs = 0;
+                custname = cusData.getCustName(custs.get(j).toString());                
+                ps.setString(1, custs.get(j).toString());
+                ps.setString(2, keys[2]);
+            
+                    try (ResultSet res = ps.executeQuery();) {
+                            while (res.next()) {
+                                recs++;
+                                 dol = dol + (res.getDouble("0") + res.getDouble("30") + res.getDouble("60") + res.getDouble("90") + res.getDouble("90p") );
+                                 qty = qty + 0;
                         
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put("detail");
-                        rowArray.put(res.getString("ar_cust"));
-                        rowArray.put(custname);
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("0"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("30"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("60"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("90"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("90p"))));
-                        jsonarray.put(rowArray);
-                        
+                                JSONArray rowArray = new JSONArray(); 
+                                rowArray.put("detail");
+                                rowArray.put(res.getString("ar_cust"));
+                                rowArray.put(custname);
+                                rowArray.put(bsNumber(currformatDouble(res.getDouble("0")))); 
+                                rowArray.put(bsNumber(currformatDouble(res.getDouble("30")))); 
+                                rowArray.put(bsNumber(currformatDouble(res.getDouble("60"))));
+                                rowArray.put(bsNumber(currformatDouble(res.getDouble("90"))));
+                                rowArray.put(bsNumber(currformatDouble(res.getDouble("90p"))));
+                                jsonarray.put(rowArray); 
+                            }
+                                if (recs == 0) {     // if no records                  
+                                JSONArray rowArray = new JSONArray(); 
+                                rowArray.put("detail");
+                                 rowArray.put(custs.get(j));
+                                 rowArray.put(custname);
+                                 rowArray.put(0);
+                                 rowArray.put(0);
+                                 rowArray.put(0);
+                                 rowArray.put(0);
+                                 rowArray.put(0);
+                                 jsonarray.put(rowArray);
+                                }
+                           
+                    }
+            
                 }
-                 
-                   if (i == 0) {
-                       JSONArray rowArray = new JSONArray(); 
-                       rowArray.put("detail");
-                        rowArray.put(custs.get(j));
-                        rowArray.put(custname);
-                        rowArray.put(0);
-                        rowArray.put(0);
-                        rowArray.put(0);
-                        rowArray.put(0);
-                        rowArray.put(0);
-                        jsonarray.put(rowArray);
-                  }
-                  
-                  
-                  
-             } // for each customer in range
-                  
-                   
-                
-            } catch (SQLException s) {
-                MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
-            }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
+            
+            } catch (SQLException s) {   
+	       MainFrame.bslog(s);  
         }
         return jsonarray.toString(); 
     }

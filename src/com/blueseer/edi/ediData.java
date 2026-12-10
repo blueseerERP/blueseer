@@ -5582,7 +5582,7 @@ public class ediData {
          String x = "";
          String sql = "select edim_value from edi_meta where " +
                         " edim_id = ? and edim_type = ? and edim_key = ? order by edim_value;";
-          try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection());
+        try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection());
             PreparedStatement ps = con.prepareStatement(sql);) {
             ps.setString(1, id);
             ps.setString(2, type);

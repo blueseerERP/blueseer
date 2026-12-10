@@ -25528,6 +25528,24 @@ return mylist;
         }
         return jsonarray.toString(); 
     } 
+    
+  
+         
+        /*
+        String sql = "select * from sometable where somefield = ? and someotherfield = ? ;";       
+        try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection());
+            PreparedStatement ps = con.prepareStatement(sql);) {
+            ps.setString(1, x);
+            ps.setString(2, y);
+             try (ResultSet res = ps.executeQuery();) {
+                    while (res.next()) {
+                        
+                    }
+            }
+        } catch (SQLException s) {   
+	       MainFrame.bslog(s);  
+        }
+        */
         
     
 }
