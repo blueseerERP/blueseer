@@ -3902,7 +3902,7 @@ public class EDI {
             shipto = e.bs_shipto;
         }
         String[] custinfo = cusData.getCustInfo(e.bs_billto);  // aracct, arcc, currency, bank, terms, carrier, onhold, site, taxcode, cascadediscount
-        String site = OVData.getDefaultSite();
+        String site = (custinfo[7].isBlank()) ? OVData.getDefaultSite() : custinfo[7];
         String isconfirm = getSysMetaValue("system", "ordercontrol", "autoconfirm");
         if (isconfirm.isBlank()) {
             isconfirm = "0";

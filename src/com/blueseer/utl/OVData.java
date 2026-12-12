@@ -21118,35 +21118,7 @@ MainFrame.bslog(e);
              } 
             }
       }
-    /*
-    public static void printQPR(String id) throws JRException {
-       
-                
-                String logo = "";
-                logo = OVData.getSiteLogo(OVData.getDefaultSite());
-                String jasperfile = "";
-                jasperfile = "qpr.jasper";
-               
-                Path imagepath = FileSystems.getDefault().getPath(cleanDirString(getSystemImageDirectory()) + logo);
-                HashMap hm = new HashMap();
-                hm.put("REPORT_TITLE", "QPR");
-                hm.put("myid",  id);
-                hm.put("imagepath", imagepath.toString());
-                hm.put("REPORT_RESOURCE_BUNDLE", bsmf.MainFrame.tags);
-               // res = st.executeQuery("select shd_id, sh_cust, shd_po, shd_item, shd_qty, shd_netprice, cm_code, cm_name, cm_line1, cm_line2, cm_city, cm_state, cm_zip, concat(cm_city, \" \", cm_state, \" \", cm_zip) as st_citystatezip, site_desc from ship_det inner join ship_mstr on sh_id = shd_id inner join cm_mstr on cm_code = sh_cust inner join site_mstr on site_site = sh_site where shd_id = '1848' ");
-               // JRResultSetDataSource jasperReports = new JRResultSetDataSource(res);
-                Path template = FileSystems.getDefault().getPath(cleanDirString(getSystemJasperDirectory()) + jasperfile);
-                JasperPrint jasperPrint = JasperFillManager.fillReport(template.toString(), hm, null );
-                
-                JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
-                jasperViewer.setVisible(true);
-                jasperViewer.setTitle("Viewer");
-                jasperViewer.setIconImage(null);
-                jasperViewer.setFitPageZoomRatio();
-                
-          
-    }    
-    */
+   
     public static void printCFO(String id) throws SQLException, JRException {
        
             Connection con = null;
@@ -22046,86 +22018,59 @@ MainFrame.bslog(e);
   }
 
     public static void CreateSalesOrderSchedDet(String order, String line, String date, String qty, String type, String ref, String rlse) {
-      String item = "";
-      String po = "";
-      try {
+        String insertIfValidSql =
+        "INSERT INTO srl_mstr "
+        + "(srl_so, srl_po, srl_line, srl_item, srl_ref, srl_qtyord, "
+        + "srl_duedate, srl_crtdate, srl_type, srl_rlse) "
+        + "SELECT ?, sod.sod_po, ?, sod.sod_item, ?, ?, ?, ?, ?, ? "
+        + "FROM sod_det sod "
+        + "WHERE sod.sod_nbr = ? "
+        + "  AND sod.sod_line = ? "
+        + "  AND sod.sod_status = ? "
+        + "  AND NOT EXISTS ("
+        + "      SELECT 1 FROM srl_mstr srl "
+        + "      WHERE srl.srl_so = ? "
+        + "        AND srl.srl_line = ? "
+        + "        AND srl.srl_item = sod.sod_item "
+        + "        AND srl.srl_po = sod.sod_po "
+        + "        AND srl.srl_ref = ? "
+        + "        AND srl.srl_duedate = ? "
+        + "        AND srl.srl_type = ?"
+        + "  )";
 
-        Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
+        try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection());
+             PreparedStatement ps = con.prepareStatement(insertIfValidSql)) {
 
-        try {
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            boolean proceed = true;
-            int i = 0;
+            String crtDate = java.time.LocalDate.now().toString(); // yyyy-MM-dd in local JVM time
 
-            DateFormat dfdate = new SimpleDateFormat("yyyy-MM-dd");
-            Date now = new Date();
-             // Rule 1:  if no blanket order,line,status=open for this part then proceed = false
-            i = 0;
-            res = st.executeQuery("select sod_item, sod_po from sod_det where sod_nbr = " + "'" + order + "'" 
-                     + " AND sod_line = " + "'" + line + "'" 
-                     + " AND sod_status = " + "'" + getGlobalProgTag("open") + "'"                           
-                     + " ;");
-               while (res.next()) {
-                   i++;
-               item = res.getString("sod_item");
-               po = res.getString("sod_po");
-               }
-               if (i == 0) {
-                   proceed = false;
-                   return;
-               }
+            // SELECT projection values
+            ps.setString(1, order);
+            ps.setString(2, line);
+            ps.setString(3, ref);
+            ps.setString(4, qty);
+            ps.setString(5, date);
+            ps.setString(6, crtDate);
+            ps.setString(7, type);
+            ps.setString(8, rlse);
 
-               // Rule 2:  if schedule so,po,part,line,Ref,DueDate,Type already exists then proceed = false
-               i = 0;
-               res = st.executeQuery("select * from srl_mstr where srl_so = " + "'" + order + "'" 
-                        + " AND srl_line = " + "'" + line + "'" 
-                        + " AND srl_item = " + "'" + item + "'" 
-                        + " AND srl_po = " + "'" + po + "'" 
-                        + " AND srl_ref = " + "'" + ref + "'" 
-                        + " AND srl_duedate = " + "'" + date + "'" 
-                        + " AND srl_type = " + "'" + type + "'"
-                        + " ;");
-               while (res.next()) {
-              i++;
-               }
-                if (i > 0) {
-                   proceed = false;
-                   return;
-               }
+            // Rule 1: open blanket order line filter
+            ps.setString(9, order);
+            ps.setString(10, line);
+            ps.setString(11, getGlobalProgTag("open"));
 
+            // Rule 2: NOT EXISTS duplicate schedule check
+            ps.setString(12, order);
+            ps.setString(13, line);
+            ps.setString(14, ref);
+            ps.setString(15, date);
+            ps.setString(16, type);
 
+            ps.executeUpdate();
 
-            if (proceed) {
-
-                    st.executeUpdate("insert into srl_mstr "
-                        + " (srl_so, srl_po, srl_line, srl_item, srl_ref, srl_qtyord, srl_duedate, srl_crtdate, "
-                        + "srl_type, srl_rlse ) "
-                        + " values ( " + "'" + order + "'" + ","
-                        + "'" + po + "'" + ","
-                        + "'" + line + "'" + ","
-                        + "'" + item + "'" + ","
-                        + "'" + ref + "'" + ","
-                        + "'" + qty + "'" + ","
-                        + "'" + date + "'" + ","
-                        + "'" + dfdate.format(now) + "'" + ","
-                        + "'" + type + "'" + ","
-                        + "'" + rlse + "'"
-                        + ")"
-                        + ";");
-            } // if proceed
-        } catch (SQLException s) {
-            MainFrame.bslog(s);
+        } catch (Exception e) {
+            MainFrame.bslog(e);
         }
-        con.close();
-    } catch (Exception e) {
-        MainFrame.bslog(e);
-    }
+
   }
     
     public static boolean isInvCtrlSerialize() {
@@ -22414,12 +22359,7 @@ MainFrame.bslog(e);
 
       return planid;
   }
-
-    
-    
-      
-   
-      
+ 
     public static void locTolocTransfer(String item, int qty, String user) throws ParseException {
           java.util.Date now = new java.util.Date();
           DateFormat dfdate = new SimpleDateFormat("yyyy-MM-dd");
@@ -24290,46 +24230,28 @@ return mylist;
             }
         } 
         
-        String x = "";
-         try{
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
+        
+         String sql = "SELECT sysm_value FROM sys_meta WHERE sysm_id = ? AND sysm_type = ? AND sysm_key = ?";
 
-                res = st.executeQuery("select sysm_value from sys_meta where " +
-                        " sysm_id = " + "'" + id + "'" + " AND " +
-                        " sysm_type = " + "'" + type + "'" + " AND " +
-                        " sysm_key = " + "'" + key + "'" +
-                        " order by sysm_value;" );
-               while (res.next()) {
-                x = res.getString("sysm_value");                    
+        try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, id);
+            ps.setString(2, type);
+            ps.setString(3, key);
+
+            try (ResultSet res = ps.executeQuery()) {
+                if (res.next()) {
+                    return res.getString("sysm_value");
                 }
-               
-           }
-            catch (SQLException s){
-                MainFrame.bslog(s);
-                 
-            } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
-        }
-        }
-        catch (Exception e){
+            }
+        } catch (Exception e) {
             MainFrame.bslog(e);
         }
-        return x;
+        return "";
         
     }   
         
-    
     public static boolean addSysMetaDataNoUnique(String id, String type, String key, String value) {
         if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
             ArrayList<String[]> list = new ArrayList<>();
@@ -24346,53 +24268,36 @@ return mylist;
             }
         } 
         boolean x = false;
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
 
-                int i = 0;
-                res = st.executeQuery("SELECT sysm_value FROM sys_meta where sysm_id = " + "'" + id + "'"
-                        + " AND sysm_type = " + "'" + type + "'"
-                        + " AND sysm_key = " + "'" + key + "'"   
-                        + " AND sysm_value = " + "'" + value + "'"        
-                        + " ;");
-                while (res.next()) {
-                    i++;
-                }
+        String sql = """
+            INSERT INTO sys_meta (sysm_id, sysm_type, sysm_key, sysm_value)
+            SELECT ?, ?, ?, ?
+            WHERE NOT EXISTS (
+                SELECT 1 FROM sys_meta 
+                WHERE sysm_id = ? AND sysm_type = ? AND sysm_key = ? AND sysm_value = ?
+            )
+            """;
 
-                if (i == 0) {
-                    st.executeUpdate("insert into sys_meta (sysm_id, sysm_type, sysm_key, sysm_value) values ( "
-                            + "'" + id + "'" + ","
-                            + "'" + type + "'" + ","
-                            + "'" + key + "'" + ","
-                            + "'" + value + "'" + ")"
-                            + ";");
-                    x = true;
-                } 
-            } // if proceed
-            catch (SQLException s) {
-                MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
-            }
+        try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, id);
+            ps.setString(2, type);
+            ps.setString(3, key);
+            ps.setString(4, value);
+            ps.setString(5, id);
+            ps.setString(6, type);
+            ps.setString(7, key);
+            ps.setString(8, value);
+
+            x = ps.executeUpdate() > 0;
+
         } catch (Exception e) {
             MainFrame.bslog(e);
         }
+
         return x;
+
     }
 
     public static boolean addUpdateSysMeta(String id, String type, String key, String value) {
@@ -24411,60 +24316,39 @@ return mylist;
             }
         }
         boolean x = false;
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
 
-                int i = 0;
-                res = st.executeQuery("SELECT sysm_value FROM sys_meta where sysm_id = " + "'" + id + "'"
-                        + " AND sysm_type = " + "'" + type + "'"
-                        + " AND sysm_key = " + "'" + key + "'"     
-                        + " ;");
-                while (res.next()) {
-                    i++;
-                }
+        String updateSql = "UPDATE sys_meta SET sysm_value = ? WHERE sysm_id = ? AND sysm_type = ? AND sysm_key = ?";
+        String insertSql = "INSERT INTO sys_meta (sysm_id, sysm_type, sysm_key, sysm_value) VALUES (?, ?, ?, ?)";
 
-                if (i == 0) {
-                    st.executeUpdate("insert into sys_meta (sysm_id, sysm_type, sysm_key, sysm_value) values ( "
-                            + "'" + id + "'" + ","
-                            + "'" + type + "'" + ","
-                            + "'" + key + "'" + ","
-                            + "'" + value + "'" + ")"
-                            + ";");
-                    x = true;
-                } else {
-                    st.executeUpdate("update sys_meta set "
-                            + " sysm_value = " + "'" + value + "'"
-                            + " where sysm_id = " + "'" + id + "'" + " and "
-                            + " sysm_type = " +  "'" + type + "'" + " and "
-                            + " sysm_key = " +  "'" + key + "'"  
-                            + ";");
-                    x = true;
+        try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement updatePs = con.prepareStatement(updateSql)) {
+
+            updatePs.setString(1, value);
+            updatePs.setString(2, id);
+            updatePs.setString(3, type);
+            updatePs.setString(4, key);
+
+            int rowsAffected = updatePs.executeUpdate();
+
+            if (rowsAffected == 0) {
+                try (PreparedStatement insertPs = con.prepareStatement(insertSql)) {
+                    insertPs.setString(1, id);
+                    insertPs.setString(2, type);
+                    insertPs.setString(3, key);
+                    insertPs.setString(4, value);
+
+                    rowsAffected = insertPs.executeUpdate();
                 }
-            } // if proceed
-            catch (SQLException s) {
-                MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
             }
+
+            x = rowsAffected > 0;
+
         } catch (Exception e) {
             MainFrame.bslog(e);
         }
+
         return x;
+
     }
 
     public static boolean deleteSysMeta(String id, String type, String key, String value) {
@@ -24483,43 +24367,28 @@ return mylist;
             }
         }
         boolean x = false;
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
+        boolean hasValue = value != null && !value.isBlank();
+
+        String sql = hasValue
+                ? "DELETE FROM sys_meta WHERE sysm_id = ? AND sysm_type = ? AND sysm_key = ? AND sysm_value = ?"
+                : "DELETE FROM sys_meta WHERE sysm_id = ? AND sysm_type = ? AND sysm_key = ?";
+
+        try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, id);
+            ps.setString(2, type);
+            ps.setString(3, key);
+            if (hasValue) {
+                ps.setString(4, value);
             }
-            Statement st = con.createStatement();
-            
-            try {
-                if (value.isBlank()) {
-                 st.executeUpdate("delete from sys_meta "
-                            + " where sysm_id = " + "'" + id + "'" + " and "
-                            + " sysm_type = " +  "'" + type + "'" + " and "
-                            + " sysm_key = " +  "'" + key +  ";");   
-                } else {
-                st.executeUpdate("delete from sys_meta "
-                            + " where sysm_id = " + "'" + id + "'" + " and "
-                            + " sysm_type = " +  "'" + type + "'" + " and "
-                            + " sysm_key = " +  "'" + key + "'" + " and "        
-                            + " sysm_value = " +  "'" + value + "'"  
-                            + ";");
-                }
-               
-            } // if proceed
-            catch (SQLException s) {
-                MainFrame.bslog(s);
-            } finally {
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
-            }
+
+            x = ps.executeUpdate() > 0;
+
         } catch (Exception e) {
             MainFrame.bslog(e);
         }
+
         return x;
     }
     
