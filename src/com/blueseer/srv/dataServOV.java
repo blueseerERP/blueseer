@@ -330,6 +330,10 @@ protected void doGet(HttpServletRequest request, HttpServletResponse response)
             response.getWriter().print(ArrayListStringArrayToJson(getSysMetaData(request.getHeader("param1"))));
             break;
             
+        case "getSysMetaDataArrayAll" :        
+            response.getWriter().print(ArrayListStringArrayToJson(getSysMetaData()));
+            break;    
+            
         case "getJasperByGroup" :        
             response.getWriter().print(ArrayListStringArrayToJson(getJasperByGroup(request.getHeader("param1"))));
             break;    

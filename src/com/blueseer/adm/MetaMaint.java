@@ -262,7 +262,7 @@ public class MetaMaint extends javax.swing.JPanel {
         ArrayList<String[]> arr = new ArrayList<>();
         
         if (tablename.equals("sys_meta")) {
-            arr = getSysMetaData(idvalue);
+            arr = (idvalue.isBlank()) ? getSysMetaData() : getSysMetaData(idvalue);
         }
         if (tablename.equals("edi_meta")) {
             arr = getEDIMetaValueAll(idvalue);

@@ -24173,6 +24173,43 @@ return mylist;
         
     }   
 
+    public static ArrayList<String[]> getSysMetaData() {
+        if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
+            ArrayList<String[]> list = new ArrayList<String[]>();
+            list.add(new String[]{"id", "getSysMetaDataArrayAll"});
+            try {
+                return jsonToArrayListStringArray(sendServerPost(list, "", null, "dataServOV"));
+            } catch (IOException ex) {
+                bslog(ex);
+                return null;
+            }
+        } 
+        ArrayList<String[]> myarray = new ArrayList<>();
+        String query = "SELECT sysm_id, sysm_type, sysm_key, sysm_value FROM sys_meta ORDER BY sysm_type;";
+
+        try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+
+            try (ResultSet res = ps.executeQuery()) {
+                while (res.next()) {
+                    myarray.add(new String[]{
+                        res.getString("sysm_id"),
+                        res.getString("sysm_type"),
+                        res.getString("sysm_key"),
+                        res.getString("sysm_value")
+                    });
+                }
+            }
+        } catch (Exception e) {
+            MainFrame.bslog(e);
+        }
+
+        return myarray;
+
+        
+    }   
+
     //example remote return String
     public static String getSysMetaValue(String id, String type, String key) {
         if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
