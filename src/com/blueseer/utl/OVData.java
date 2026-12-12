@@ -24075,47 +24075,32 @@ return mylist;
             }
         }
         
-        ArrayList myarray = new ArrayList();
-         try{
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
+        ArrayList<String> myarray = new ArrayList<>();
+        String query = "SELECT sysm_value FROM sys_meta WHERE sysm_id = ? AND sysm_type = ? AND sysm_key = ? ORDER BY sysm_value;";
 
-                res = st.executeQuery("select sysm_value from sys_meta where " +
-                        " sysm_id = " + "'" + id + "'" + " AND " +
-                        " sysm_type = " + "'" + type + "'" + " AND " +
-                        " sysm_key = " + "'" + key + "'" +
-                        " order by sysm_value;" );
-               while (res.next()) {
-                myarray.add(res.getString("sysm_value"));                    
+        try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setString(1, id);
+            ps.setString(2, type);
+            ps.setString(3, key);
+
+            try (ResultSet res = ps.executeQuery()) {
+                while (res.next()) {
+                    myarray.add(res.getString("sysm_value"));
                 }
-               
-           }
-            catch (SQLException s){
-                MainFrame.bslog(s);
-                 
-            } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
-        }
-        }
-        catch (Exception e){
+            }
+        } catch (Exception e) {
             MainFrame.bslog(e);
         }
+
         return myarray;
+
         
     }   
     
     public static ArrayList<String[]> getSysMetaData(String id, String type) {
-         if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
+        if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
             ArrayList<String[]> list = new ArrayList<String[]>();
             list.add(new String[]{"id", "getSysMetaData2Param"});
             list.add(new String[]{"param1",  id});
@@ -24127,40 +24112,24 @@ return mylist;
                 return null;
             }
         }
-         ArrayList<String[]> myarray = new ArrayList<String[]>();
-         try{
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
+        ArrayList<String[]> myarray = new ArrayList<>();
+        String query = "SELECT sysm_key, sysm_value FROM sys_meta WHERE sysm_id = ? AND sysm_type = ? ORDER BY sysm_value;";
 
-                res = st.executeQuery("select sysm_key, sysm_value from sys_meta where " +
-                        " sysm_id = " + "'" + id + "'" + " AND " +
-                        " sysm_type = " + "'" + type + "'" + 
-                        " order by sysm_value;" );
-               while (res.next()) {
-                myarray.add(new String[]{res.getString("sysm_key"),res.getString("sysm_value")});                    
+        try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setString(1, id);
+            ps.setString(2, type);
+
+            try (ResultSet res = ps.executeQuery()) {
+                while (res.next()) {
+                    myarray.add(new String[]{res.getString("sysm_key"), res.getString("sysm_value")});
                 }
-               
-           }
-            catch (SQLException s){
-                MainFrame.bslog(s);
-                 
-            } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
-        }
-        }
-        catch (Exception e){
+            }
+        } catch (Exception e) {
             MainFrame.bslog(e);
         }
+
         return myarray;
         
     }   
@@ -24177,40 +24146,30 @@ return mylist;
                 return null;
             }
         } 
-        ArrayList<String[]> myarray = new ArrayList<String[]>();
-         try{
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
+        ArrayList<String[]> myarray = new ArrayList<>();
+        String query = "SELECT sysm_id, sysm_type, sysm_key, sysm_value FROM sys_meta WHERE sysm_id = ? ORDER BY sysm_type;";
 
-                res = st.executeQuery("select sysm_id, sysm_type, sysm_key, sysm_value from sys_meta where " +
-                        " sysm_id = " + "'" + id + "'" + 
-                        " order by sysm_type;" );
-               while (res.next()) {
-                myarray.add(new String[]{res.getString("sysm_id"),res.getString("sysm_type"),res.getString("sysm_key"),res.getString("sysm_value")});                    
+        try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement ps = con.prepareStatement(query)) {
+
+            ps.setString(1, id);
+
+            try (ResultSet res = ps.executeQuery()) {
+                while (res.next()) {
+                    myarray.add(new String[]{
+                        res.getString("sysm_id"),
+                        res.getString("sysm_type"),
+                        res.getString("sysm_key"),
+                        res.getString("sysm_value")
+                    });
                 }
-               
-           }
-            catch (SQLException s){
-                MainFrame.bslog(s);
-                 
-            } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
-        }
-        }
-        catch (Exception e){
+            }
+        } catch (Exception e) {
             MainFrame.bslog(e);
         }
+
         return myarray;
+
         
     }   
 
