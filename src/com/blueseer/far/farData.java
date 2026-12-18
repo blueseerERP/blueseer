@@ -68,224 +68,197 @@ public class farData {
     
     
     public static String[] addArMstr(ar_mstr x) {
-        String[] m = new String[2];
+        String[] m = new String[] {BlueSeerUtils.ErrorBit, BlueSeerUtils.addRecordError};
         if (x == null) {
             return new String[] {BlueSeerUtils.ErrorBit, BlueSeerUtils.addRecordError};
         }
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet res = null;
-        try { 
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            int rows = _addArMstr(x, con, ps, res);  
+        try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection()); 
+             PreparedStatement ps = null; ResultSet res = null;  ) {
+            int rows = _addArMstr(x, con);  
             if (rows > 0) {
             m = new String[] {BlueSeerUtils.SuccessBit, BlueSeerUtils.addRecordSuccess};
-            } else {
-            m = new String[] {BlueSeerUtils.ErrorBit, BlueSeerUtils.addRecordError};    
-            }
+            } 
         } catch (SQLException s) {
-             MainFrame.bslog(s);
-             m = new String[] {BlueSeerUtils.ErrorBit, BlueSeerUtils.addRecordError};
-        } finally {
-            if (res != null) {
-                try {
-                    res.close();
-                } catch (SQLException ex) {
-                    MainFrame.bslog(ex);
-                }
-            }
-            if (ps != null) {
-                try {
-                    ps.close();
-                } catch (SQLException ex) {
-                    MainFrame.bslog(ex);
-                }
-            }
-            if (con != null) {
-                try {
-                    con.close();
-                } catch (SQLException ex) {
-                    MainFrame.bslog(ex);
-                }
-            }
+            MainFrame.bslog(s);
         }
     return m;
     }
         
-    private static int _addArMstr(ar_mstr x, Connection con, PreparedStatement ps, ResultSet res) throws SQLException {
-        int rows = 0;
-        String sqlSelect = "select * from ar_mstr where ar_nbr = ?";
-        String sqlInsert = "insert into ar_mstr (ar_nbr, ar_cust, ar_amt, ar_base_amt, ar_type, "
-                        + " ar_curr, ar_base_curr, ar_ref, ar_rmks, "
-                        + "ar_entdate, ar_effdate, ar_paiddate, ar_acct, ar_cc, "
-                        + "ar_status, ar_bank, ar_site, "
-                        + "ar_amt_tax, ar_base_amt_tax, ar_amt_disc, ar_base_amt_disc, " 
-                        + "ar_open_amt, ar_applied, ar_terms, ar_tax_code, " 
-                        + " ar_invdate,  ar_duedate,  ar_discdate,  ar_reverse, " 
-                        + " ar_termsdisc_amt, ar_termsdisc_pct, ar_termsdisc_days ) " 
-                        + " values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?); "; 
-       
-          ps = con.prepareStatement(sqlSelect); 
-          ps.setString(1, x.ar_nbr);
-          res = ps.executeQuery();
-          ps = con.prepareStatement(sqlInsert);
-            if (! res.isBeforeFirst()) {
-            ps.setString(1, x.ar_nbr);
-            ps.setString(2, x.ar_cust);
-            ps.setDouble(3, x.ar_amt);
-            ps.setDouble(4, x.ar_base_amt);
-            ps.setString(5, x.ar_type);
-            ps.setString(6, x.ar_curr);
-            ps.setString(7, x.ar_base_curr);
-            ps.setString(8, x.ar_ref);
-            ps.setString(9, x.ar_rmks);
-            ps.setString(10, x.ar_entdate);
-            ps.setString(11, x.ar_effdate);
-            ps.setString(12, x.ar_paiddate);
-            ps.setString(13, x.ar_acct);
-            ps.setString(14, x.ar_cc);
-            ps.setString(15, x.ar_status);
-            ps.setString(16, x.ar_bank);
-            ps.setString(17, x.ar_site);
-            ps.setDouble(18, x.ar_amt_tax);
-            ps.setDouble(19, x.ar_base_amt_tax);
-            ps.setDouble(20, x.ar_amt_disc);
-            ps.setDouble(21, x.ar_base_amt_disc);
-            ps.setDouble(22, x.ar_open_amt);
-            ps.setString(23, x.ar_applied);
-            ps.setString(24, x.ar_terms);
-            ps.setString(25, x.ar_tax_code);
-            ps.setString(26, x.ar_invdate);
-            ps.setString(27, x.ar_duedate);
-            ps.setString(28, x.ar_discdate);
-            ps.setString(29, x.ar_reverse);
-            ps.setDouble(30, x.ar_termsdisc_amt);
-            ps.setDouble(31, x.ar_termsdisc_pct);
-            ps.setInt(32, x.ar_termsdisc_days);
-            rows = ps.executeUpdate();
-            } 
-            return rows;
-    }
-                                 
-    private static int _addArdMstr(ard_mstr x, Connection con, PreparedStatement ps, ResultSet res) throws SQLException {
-        int rows = 0;
-        String sqlSelect = "select * from ard_mstr where ard_nbr = ? and ard_line = ?";
-        String sqlInsert = "insert into ard_mstr (ard_nbr, ard_line, ard_cust, ard_ref, ard_date, "
-                        + " ard_amt, ard_amt_tax, ard_base_amt, ard_base_amt_tax, ard_curr, ard_base_curr, " 
-                        + " ard_acct, ard_cc, ard_deduction ) "
-                        + " values (?,?,?,?,?,?,?,?,?,?,?,?,?,?); "; 
-       
-          ps = con.prepareStatement(sqlSelect); 
-          ps.setString(1, x.ard_nbr);
-          ps.setInt(2, x.ard_line);
-          res = ps.executeQuery();
-          ps = con.prepareStatement(sqlInsert);  
-            if (! res.isBeforeFirst()) {
-            ps.setString(1, x.ard_nbr);
-            ps.setInt(2, x.ard_line);
-            ps.setString(3, x.ard_cust);
-            ps.setString(4, x.ard_ref);
-            ps.setString(5, x.ard_date);
-            ps.setDouble(6, x.ard_amt);
-            ps.setDouble(7, x.ard_amt_tax);
-            ps.setDouble(8, x.ard_base_amt);
-            ps.setDouble(9, x.ard_base_amt_tax);
-            ps.setString(10, x.ard_curr);
-            ps.setString(11, x.ard_base_curr);
-            ps.setString(12, x.ard_acct);
-            ps.setString(13, x.ard_cc);
-            ps.setDouble(14, x.ard_deduction);
-            rows = ps.executeUpdate();
-            } 
-            return rows;
-    }
-     
-    public static String[] addArTransaction(String artype, ArrayList<ard_mstr> ard, ar_mstr ar) {
-        
-        if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
-            ArrayList<String[]> list = new ArrayList<String[]>();
-            list.add(new String[]{"id","addArTransaction"});
-            ObjectMapper objectMapper = new ObjectMapper();
-            try {
-                String jsonString = artype;
-                jsonString = jsonString + "=_=" + objectMapper.writeValueAsString(ard);
-                jsonString = jsonString + "=_=" + objectMapper.writeValueAsString(ar);
-                return jsonToStringArray(sendServerPost(list, jsonString, null, "dataServFAR"));
-            } catch (IOException ex) {
-                bslog(ex);
-                return new String[]{BlueSeerUtils.ErrorBit, getMessageTag(1016, Thread.currentThread().getStackTrace()[1].getMethodName())};
+    private static int _addArMstr(ar_mstr x, Connection con) throws SQLException {
+    int rows = 0;
+    String sqlSelect = "SELECT 1 FROM ar_mstr WHERE ar_nbr = ?";
+    String sqlInsert = "INSERT INTO ar_mstr ("
+            + "ar_nbr, ar_cust, ar_amt, ar_base_amt, ar_type, "
+            + "ar_curr, ar_base_curr, ar_ref, ar_rmks, "
+            + "ar_entdate, ar_effdate, ar_paiddate, ar_acct, ar_cc, "
+            + "ar_status, ar_bank, ar_site, "
+            + "ar_amt_tax, ar_base_amt_tax, ar_amt_disc, ar_base_amt_disc, "
+            + "ar_open_amt, ar_applied, ar_terms, ar_tax_code, "
+            + "ar_invdate, ar_duedate, ar_discdate, ar_reverse, "
+            + "ar_termsdisc_amt, ar_termsdisc_pct, ar_termsdisc_days"
+            + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
+        try (PreparedStatement psSelect = con.prepareStatement(sqlSelect)) {
+            psSelect.setString(1, x.ar_nbr);
+
+            try (ResultSet res = psSelect.executeQuery()) {
+                if (!res.isBeforeFirst()) {
+                    try (PreparedStatement psInsert = con.prepareStatement(sqlInsert)) {
+                        psInsert.setString(1, x.ar_nbr);
+                        psInsert.setString(2, x.ar_cust);
+                        psInsert.setDouble(3, x.ar_amt);
+                        psInsert.setDouble(4, x.ar_base_amt);
+                        psInsert.setString(5, x.ar_type);
+                        psInsert.setString(6, x.ar_curr);
+                        psInsert.setString(7, x.ar_base_curr);
+                        psInsert.setString(8, x.ar_ref);
+                        psInsert.setString(9, x.ar_rmks);
+                        psInsert.setString(10, x.ar_entdate);
+                        psInsert.setString(11, x.ar_effdate);
+                        psInsert.setString(12, x.ar_paiddate);
+                        psInsert.setString(13, x.ar_acct);
+                        psInsert.setString(14, x.ar_cc);
+                        psInsert.setString(15, x.ar_status);
+                        psInsert.setString(16, x.ar_bank);
+                        psInsert.setString(17, x.ar_site);
+                        psInsert.setDouble(18, x.ar_amt_tax);
+                        psInsert.setDouble(19, x.ar_base_amt_tax);
+                        psInsert.setDouble(20, x.ar_amt_disc);
+                        psInsert.setDouble(21, x.ar_base_amt_disc);
+                        psInsert.setDouble(22, x.ar_open_amt);
+                        psInsert.setString(23, x.ar_applied);
+                        psInsert.setString(24, x.ar_terms);
+                        psInsert.setString(25, x.ar_tax_code);
+                        psInsert.setString(26, x.ar_invdate);
+                        psInsert.setString(27, x.ar_duedate);
+                        psInsert.setString(28, x.ar_discdate);
+                        psInsert.setString(29, x.ar_reverse);
+                        psInsert.setDouble(30, x.ar_termsdisc_amt);
+                        psInsert.setDouble(31, x.ar_termsdisc_pct);
+                        psInsert.setInt(32, x.ar_termsdisc_days);
+
+                        rows = psInsert.executeUpdate();
+                    }
+                }
             }
         }
-        
-        String[] m = new String[2];
-        Connection bscon = null;
-        PreparedStatement ps = null;
-        ResultSet res = null;
-        try { 
-            if (ds != null) {
-              bscon = ds.getConnection();
-            } else {
-              bscon = DriverManager.getConnection(url + db, user, pass);  
+        return rows;
+    }
+                             
+    private static int _addArdMstr(ard_mstr x, Connection con) throws SQLException {
+    int rows = 0;
+    String sqlSelect = "SELECT 1 FROM ard_mstr WHERE ard_nbr = ? AND ard_line = ?";
+    String sqlInsert = "INSERT INTO ard_mstr ("
+            + "ard_nbr, ard_line, ard_cust, ard_ref, ard_date, "
+            + "ard_amt, ard_amt_tax, ard_base_amt, ard_base_amt_tax, ard_curr, ard_base_curr, "
+            + "ard_acct, ard_cc, ard_deduction"
+            + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
+    try (PreparedStatement psSelect = con.prepareStatement(sqlSelect)) {
+        psSelect.setString(1, x.ard_nbr);
+        psSelect.setInt(2, x.ard_line);
+
+        try (ResultSet res = psSelect.executeQuery()) {
+            if (!res.isBeforeFirst()) {
+                try (PreparedStatement psInsert = con.prepareStatement(sqlInsert)) {
+                    psInsert.setString(1, x.ard_nbr);
+                    psInsert.setInt(2, x.ard_line);
+                    psInsert.setString(3, x.ard_cust);
+                    psInsert.setString(4, x.ard_ref);
+                    psInsert.setString(5, x.ard_date);
+                    psInsert.setDouble(6, x.ard_amt);
+                    psInsert.setDouble(7, x.ard_amt_tax);
+                    psInsert.setDouble(8, x.ard_base_amt);
+                    psInsert.setDouble(9, x.ard_base_amt_tax);
+                    psInsert.setString(10, x.ard_curr);
+                    psInsert.setString(11, x.ard_base_curr);
+                    psInsert.setString(12, x.ard_acct);
+                    psInsert.setString(13, x.ard_cc);
+                    psInsert.setDouble(14, x.ard_deduction);
+
+                    rows = psInsert.executeUpdate();
+                }
             }
-            bscon.setAutoCommit(false);
-            _addArMstr(ar, bscon, ps, res);  
+        }
+    }
+    return rows;
+}
+
+    public static String[] addArTransaction(String artype, ArrayList<ard_mstr> ard, ar_mstr ar) {
+    if (bsmf.MainFrame.remoteDB && !bsmf.MainFrame.isSSHConnected) {
+        ArrayList<String[]> list = new ArrayList<>();
+        list.add(new String[]{"id", "addArTransaction"});
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            String jsonString = artype 
+                + "=_=" + objectMapper.writeValueAsString(ard) 
+                + "=_=" + objectMapper.writeValueAsString(ar);
+            return jsonToStringArray(sendServerPost(list, jsonString, null, "dataServFAR"));
+        } catch (IOException ex) {
+            bslog(ex);
+            return new String[]{
+                BlueSeerUtils.ErrorBit, 
+                getMessageTag(1016, Thread.currentThread().getStackTrace()[1].getMethodName())};
+        }
+    }
+    
+    
+    
+
+    String[] m = new String[2];
+    
+    // Outer try-with-resources guarantees Connection closure
+    try (Connection bscon = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass)) {
+        bscon.setAutoCommit(false);
+
+        try {
+            // Note: _addArMstr and _addArdMstr should instantiate and close their own 
+            // PreparedStatements/ResultSets internally using try-with-resources.
+            _addArMstr(ar, bscon);  
+            
             for (ard_mstr z : ard) {
-                _addArdMstr(z, bscon, ps, res);
+                _addArdMstr(z, bscon);
             }
-           
+
             _updateCustAR(ar.ar_cust(), bscon);
             _updateARopen(ar.ar_nbr(), bscon);
-            if (artype.equals("ARPayment")) {
-              _glEntryFromARPayment(ar.ar_nbr(), new java.util.Date(), bscon);
+
+            if ("ARPayment".equals(artype)) {
+                _glEntryFromARPayment(ar.ar_nbr(), new java.util.Date(), bscon);
+            } else if ("ARMemo".equals(artype)) {
+                _glEntryFromARMemo(ar.ar_nbr(), new java.util.Date(), bscon);
             }
-            if (artype.equals("ARMemo")) {
-              _glEntryFromARMemo(ar.ar_nbr(), new java.util.Date(), bscon);
-            }
+
             bscon.commit();
-            m = new String[] {BlueSeerUtils.SuccessBit, BlueSeerUtils.addRecordSuccess};
+            m = new String[]{BlueSeerUtils.SuccessBit, BlueSeerUtils.addRecordSuccess};
+            
         } catch (SQLException s) {
-             MainFrame.bslog(s);
-             try {
-                 bscon.rollback();
-                 m = new String[] {BlueSeerUtils.ErrorBit, BlueSeerUtils.addRecordError};
-             } catch (SQLException rb) {
-                 MainFrame.bslog(rb);
-             }
+            MainFrame.bslog(s);
+            m = new String[]{BlueSeerUtils.ErrorBit, BlueSeerUtils.addRecordError};
+            try {
+                bscon.rollback();
+            } catch (SQLException rb) {
+                MainFrame.bslog(rb);
+            }
         } finally {
-            if (res != null) {
-                try {
-                    res.close();
-                } catch (SQLException ex) {
-                    MainFrame.bslog(ex);
-                }
-            }
-            if (ps != null) {
-                try {
-                    ps.close();
-                } catch (SQLException ex) {
-                    MainFrame.bslog(ex);
-                }
-            }
-            if (bscon != null) {
-                try {
-                    bscon.setAutoCommit(true);
-                    bscon.close();
-                } catch (SQLException ex) {
-                    MainFrame.bslog(ex);
-                }
+            // Restore auto-commit before the outer try-with-resources returns the connection to the pool
+            try {
+                bscon.setAutoCommit(true);
+            } catch (SQLException ex) {
+                MainFrame.bslog(ex);
             }
         }
-    return m;
+    } catch (SQLException connEx) {
+        MainFrame.bslog(connEx);
+        m = new String[]{BlueSeerUtils.ErrorBit, BlueSeerUtils.addRecordError};
     }
-    
+
+    return m;
+}
     
     public static ARSet getARMstrSet(String[] x ) {
-        ARSet r = null;
-        String[] m = new String[2];
+        ARSet r;
+        String[] m = new String[] {BlueSeerUtils.ErrorBit, BlueSeerUtils.addRecordError};
         
         if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
             ArrayList<String[]> list = new ArrayList<String[]>();
@@ -302,52 +275,23 @@ public class farData {
             }
         }
         
-        Connection bscon = null;
-        PreparedStatement ps = null;
-        ResultSet res = null;
-        try { 
-            
-            if (ds != null) {
-              bscon = ds.getConnection();
-            } else {
-              bscon = DriverManager.getConnection(url + db, user, pass);  
-            }
+        try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection()); 
+             PreparedStatement ps = null; ResultSet res = null;  ) {
             
             // order master
-            ar_mstr ar = _getARMstr(x, bscon, ps, res); 
-            ArrayList<ard_mstr> ard = _getARDet(x, bscon, ps, res);
+            ar_mstr ar = _getARMstr(x, con, ps, res); 
+            ArrayList<ard_mstr> ard = _getARDet(x, con, ps, res);
            
             
             m = new String[] {BlueSeerUtils.SuccessBit, BlueSeerUtils.getRecordSuccess};
             r = new ARSet(m, ar, ard);
             
         } catch (SQLException s) {
-             MainFrame.bslog(s);
-             m = new String[] {BlueSeerUtils.ErrorBit, BlueSeerUtils.getRecordError};
-             r = new ARSet(m);
-        } finally {
-            if (res != null) {
-                try {
-                    res.close();
-                } catch (SQLException ex) {
-                    MainFrame.bslog(ex);
-                }
-            }
-            if (ps != null) {
-                try {
-                    ps.close();
-                } catch (SQLException ex) {
-                    MainFrame.bslog(ex);
-                }
-            }
-            if (bscon != null) {
-                try {
-                    bscon.close();
-                } catch (SQLException ex) {
-                    MainFrame.bslog(ex);
-                }
-            }
-        }
+            r = new ARSet(m);
+            MainFrame.bslog(s);
+        }    
+            
+        
     return r;
     }
     
@@ -433,8 +377,7 @@ public class farData {
             }
             return r;
     }
-     
-    
+         
     public static ArrayList<ard_mstr> getARDet(String[] x) {
         ArrayList<ard_mstr> list = new ArrayList<ard_mstr>();
         ard_mstr r = null;
@@ -485,9 +428,7 @@ public class farData {
             }
             return list;
     }
-    
-    
-    
+        
     public static String[] addUpdateARCtrl(ar_ctrl x) {
         if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
             ArrayList<String[]> list = new ArrayList<String[]>();
@@ -928,190 +869,141 @@ public class farData {
         }
         return jsonarray.toString(); 
     }
-    
+        
     public static String getARAgingDetailView(String[] keys) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
+            String sql;
+            JSONArray jsonarray = new JSONArray();
+            if (bsmf.MainFrame.dbtype.equals("sqlite")) {
+                sql = "SELECT ar_cust, ar_rmks, ar_type, ar_nbr, ar_effdate, ar_duedate, " +
+                    " case when ar_duedate > date() then ar_open_amt else 0 end as '0', " +
+                    " case when ar_duedate <= date() and ar_duedate > date() - date(date(), '+30 day') then ar_open_amt else 0 end as '30', " +
+                    " case when ar_duedate <= date() - date(date(), '+30 day') and ar_duedate > date(date(), '+60 day') then ar_open_amt else 0 end as '60', " +
+                    " case when ar_duedate <= date() - date(date(), '+60 day') and ar_duedate > date(date(), '+90 day') then ar_open_amt else 0 end as '90', " +
+                    " case when ar_duedate <= date() - date(date(), '+90 day') then ar_open_amt else 0 end as '90p'" +
+                    " FROM  ar_mstr " +
+                    " where ar_cust = ? " +
+                    " AND ar_status = 'o' " +
+                    " AND ar_site = ? " +
+                    " order by ar_cust, ar_nbr ;";
             } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-                 
-                 if (bsmf.MainFrame.dbtype.equals("sqlite")) {
-                 res = st.executeQuery("SELECT ar_cust, ar_rmks, ar_type, ar_nbr, ar_effdate, ar_duedate, " +
-                        " case when ar_duedate > date() then ar_open_amt else 0 end as '0', " +
-                        " case when ar_duedate <= date() and ar_duedate > date() - date(date(), '+30 day') then ar_open_amt else 0 end as '30', " +
-                        " case when ar_duedate <= date() - date(date(), '+30 day') and ar_duedate > date(date(), '+60 day') then ar_open_amt else 0 end as '60', " +
-                        " case when ar_duedate <= date() - date(date(), '+60 day') and ar_duedate > date(date(), '+90 day') then ar_open_amt else 0 end as '90', " +
-                        " case when ar_duedate <= date() - date(date(), '+90 day') then ar_open_amt else 0 end as '90p' " +
-                        " FROM  ar_mstr " +
-                        " where ar_cust = " + "'" + keys[0] + "'" + 
-                        " AND ar_status = 'o' " +
-                        " AND ar_site = " + "'" + keys[1] + "'" +        
-                         " order by ar_cust, ar_nbr ;"); 
-                 } else {
-                 res = st.executeQuery("SELECT ar_cust, ar_rmks, ar_type, ar_nbr, ar_effdate, ar_duedate, " +
-                        " case when ar_duedate > curdate() then ar_open_amt else 0 end as '0', " +
-                        " case when ar_duedate <= curdate() and ar_duedate > curdate() - interval 30 day then ar_open_amt else 0 end as '30', " +
-                        " case when ar_duedate <= curdate() - interval 30 day and ar_duedate > curdate() - interval 60 day then ar_open_amt else 0 end as '60', " +
-                        " case when ar_duedate <= curdate() - interval 60 day and ar_duedate > curdate() - interval 90 day then ar_open_amt else 0 end as '90', " +
-                        " case when ar_duedate <= curdate() - interval 90 day then ar_open_amt else 0 end as '90p' " +
-                        " FROM  ar_mstr " +
-                        " where ar_cust = " + "'" + keys[0] + "'" + 
-                        " AND ar_status = 'o' " +
-                        " AND ar_site = " + "'" + keys[1] + "'" +        
-                         " order by ar_cust, ar_nbr ;");     
-                 }
-                  while (res.next()) {
-                  
-                        
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put("select");
-                        rowArray.put(res.getString("ar_nbr"));
-                        rowArray.put(res.getString("ar_rmks"));
-                        rowArray.put(res.getString("ar_type"));
-                        rowArray.put(getDateDB(res.getString("ar_effdate")));
-                        rowArray.put(getDateDB(res.getString("ar_duedate")));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("0"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("30")))); 
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("60"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("90"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("90p"))));
-                        jsonarray.put(rowArray);
-                        
-                }
-                  
-            
-                  
-                   
-                
-            } catch (SQLException s) {
-                MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
-            }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
-        }
-        return jsonarray.toString(); 
-    }
+                sql = "SELECT ar_cust, ar_rmks, ar_type, ar_nbr, ar_effdate, ar_duedate, " +
+                    " case when ar_duedate > curdate() then ar_open_amt else 0 end as '0', " +
+                    " case when ar_duedate <= curdate() and ar_duedate > curdate() - interval 30 day then ar_open_amt else 0 end as '30', " +
+                    " case when ar_duedate <= curdate() - interval 30 day and ar_duedate > curdate() - interval 60 day then ar_open_amt else 0 end as '60', " +
+                    " case when ar_duedate <= curdate() - interval 60 day and ar_duedate > curdate() - interval 90 day then ar_open_amt else 0 end as '90', " +
+                    " case when ar_duedate <= curdate() - interval 90 day then ar_open_amt else 0 end as '90p' " +
+                    " FROM  ar_mstr " +
+                    " where ar_cust = ? " + 
+                    " AND ar_status = 'o' " +                                                                      
+                    " AND ar_site = ? " +                                                                          
+                    " order by ar_cust, ar_nbr ;";                                                                 
+            }                                                                                                      
+            try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) :                
+            ds.getConnection());                                                                                   
+                PreparedStatement ps = con.prepareStatement(sql);) {                                               
+                ps.setString(1, keys[0]);                                                                          
+                ps.setString(2, keys[1]);                                                                          
+                try (ResultSet res = ps.executeQuery();) {                                                         
+                    while (res.next()) {                                                                           
+                        JSONArray rowArray = new JSONArray();                                                      
+                        rowArray.put("select");                                                                    
+                        rowArray.put(res.getString("ar_nbr"));                                                     
+                        rowArray.put(res.getString("ar_rmks"));                                                    
+                        rowArray.put(res.getString("ar_type"));                                                    
+                        rowArray.put(getDateDB(res.getString("ar_effdate")));                                      
+                        rowArray.put(getDateDB(res.getString("ar_duedate")));                                      
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("0"))));                              
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("30"))));                             
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("60"))));                             
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("90"))));                             
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("90p"))));                            
+                        jsonarray.put(rowArray);                                                                   
+                    }                                                                                              
+                }                                                                                                  
+            } catch (SQLException s) {                                                                             
+                MainFrame.bslog(s);                                                                                
+            }                                                                                                      
+            return jsonarray.toString();                                                                           
+        }  
     
     public static String getARAgingPaymentView(String cust) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
+            String sql;
+            JSONArray jsonarray = new JSONArray();
+            if (bsmf.MainFrame.dbtype.equals("sqlite")) {
+                sql = "SELECT a.ar_cust, b.ar_duedate as 'b.ar_duedate', a.ar_nbr, a.ar_ref, ard_ref, a.ar_type,a.ar_effdate, a.ar_amt, ard_amt " +
+                    " FROM  ar_mstr a " +
+                    " inner join ard_mstr on ard_nbr = a.ar_nbr " +
+                    " inner join ar_mstr b on b.ar_nbr = ard_ref and b.ar_type = 'I' " +
+                    " where a.ar_cust = ? " +
+                    " AND a.ar_type = 'P' " +
+                    " AND a.ar_effdate >= date() - date(date(), '-90 day') " +
+                    " order by a.ar_effdate desc ;";
             } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-                 
-                 if (bsmf.MainFrame.dbtype.equals("sqlite")) {
-                 res = st.executeQuery("SELECT a.ar_cust, b.ar_duedate as 'b.ar_duedate', a.ar_nbr, a.ar_ref, ard_ref, a.ar_type, a.ar_effdate, a.ar_amt, ard_amt " +
-                        " FROM  ar_mstr a " +
-                        " inner join ard_mstr on ard_nbr = a.ar_nbr " +
-                        " inner join ar_mstr b on b.ar_nbr = ard_ref and b.ar_type = 'I' " +
-                        " where a.ar_cust = " + "'" + cust + "'" + 
-                        " AND a.ar_type = 'P' " +
-                        " AND a.ar_effdate >= date() - date(date(), '-90 day') " +
-                         " order by a.ar_effdate desc ;");        
-                } else {
-                   res = st.executeQuery("SELECT a.ar_cust, b.ar_duedate as 'b.ar_duedate', a.ar_nbr, a.ar_ref, ard_ref, a.ar_type, a.ar_effdate, a.ar_amt, ard_amt " +
-                        " FROM  ar_mstr a " +
-                        " inner join ard_mstr on ard_nbr = a.ar_nbr " +
-                        " inner join ar_mstr b on b.ar_nbr = ard_ref and b.ar_type = 'I' " +
-                        " where a.ar_cust = " + "'" + cust + "'" + 
-                        " AND a.ar_type = 'P' " +
-                        " AND a.ar_effdate >= curdate() - interval 90 day " +
-                         " order by a.ar_effdate desc ;");    
-                }
-                  while (res.next()) {
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put(res.getString("ar_nbr"));
-                        rowArray.put(res.getString("ard_ref"));                        
-                        rowArray.put(getDateDB(res.getString("ar_effdate")));
-                        rowArray.put(getDateDB(res.getString("b.ar_duedate")));
-                        rowArray.put(res.getString("ar_type"));
-                        rowArray.put(res.getString("ar_ref"));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ard_amt"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_amt")))); 
+                sql = "SELECT a.ar_cust, b.ar_duedate as 'b.ar_duedate', a.ar_nbr, a.ar_ref, ard_ref, a.ar_type, a.ar_effdate, a.ar_amt, ard_amt " +
+                    " FROM  ar_mstr a " +
+                    " inner join ard_mstr on ard_nbr = a.ar_nbr " +
+                    " inner join ar_mstr b on b.ar_nbr = ard_ref and b.ar_type = 'I' " +                           
+                    " where a.ar_cust = ? " +                                                                      
+                    " AND a.ar_type = 'P' " +                                                                      
+                    " AND a.ar_effdate >= curdate() - interval 90 day " +                                          
+                    " order by a.ar_effdate desc ;";                                                               
+            }                                                                                                      
+            try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) :                
+            ds.getConnection());                                                                                   
+                PreparedStatement ps = con.prepareStatement(sql);) {                                               
+                ps.setString(1, cust);                                                                             
+                try (ResultSet res = ps.executeQuery();) {                                                         
+                    while (res.next()) {                                                                           
+                        JSONArray rowArray = new JSONArray();                                                      
+                        rowArray.put(res.getString("ar_nbr"));                                                     
+                        rowArray.put(res.getString("ard_ref"));                                                    
+                        rowArray.put(getDateDB(res.getString("ar_effdate")));                                      
+                        rowArray.put(getDateDB(res.getString("b.ar_duedate")));                                    
+                        rowArray.put(res.getString("ar_type"));                                                    
+                        rowArray.put(res.getString("ar_ref"));                                                     
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ard_amt"))));                        
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_amt"))));                         
                         jsonarray.put(rowArray);
+                    }
                 }
-                  
-            
-                  
-                   
-                
             } catch (SQLException s) {
                 MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
             }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
+            return jsonarray.toString();
         }
-        return jsonarray.toString(); 
-    }
-    
+
     public static String getARAgingExport(String cust) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
+        String sql;
+            JSONArray jsonarray = new JSONArray();
+            if (bsmf.MainFrame.dbtype.equals("sqlite")) {
+                sql = "SELECT ar_cust, ar_rmks, ar_type, ar_nbr, ar_effdate, ar_duedate, " +
+                    " case when ar_duedate > date() then ar_open_amt else 0 end as '0', " +
+                    " case when ar_duedate <= date() and ar_duedate > date() - date(date(), '+30 day') then ar_open_amt else 0 end as '30', " +
+                    " case when ar_duedate <= date() - date(date(), '+30 day') and ar_duedate > date(date(), '+60 day') then ar_open_amt else 0 end as '60', " +
+                    " case when ar_duedate <= date() - date(date(), '+60 day') and ar_duedate > date(date(), '+90 day') then ar_open_amt else 0 end as '90', " +
+                    " case when ar_duedate <= date() - date(date(), '+90 day') then ar_open_amt else 0 end as '90p'" +
+                    " FROM  ar_mstr " +
+                    " where ar_cust = ? " +
+                    " AND ar_status = 'o' " +
+                    " order by ar_cust, ar_nbr ;";
             } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-                 
-                 if (bsmf.MainFrame.dbtype.equals("sqlite")) {
-                 res = st.executeQuery("SELECT ar_cust, ar_nbr, ar_type, ar_effdate, ar_duedate, sh_po, " +
-                        " case when ar_duedate > date() then ar_open_amt else 0 end as '0', " +
-                        " case when ar_duedate <= date() and ar_duedate > date() - date(date(), '+30 day') then ar_open_amt else 0 end as '30', " +
-                        " case when ar_duedate <= date() - date(date(), '+30 day') and ar_duedate > date(date(), '+60 day') then ar_open_amt else 0 end as '60', " +
-                        " case when ar_duedate <= date() - date(date(), '+60 day') and ar_duedate > date(date(), '+90 day') then ar_open_amt else 0 end as '90', " +
-                        " case when ar_duedate <= date() - date(date(), '+90 day') then ar_open_amt else 0 end as '90p' " +
-                        " FROM  ar_mstr left outer join ship_mstr on sh_id = ar_nbr  " +
-                        " where ar_cust = " + "'" + cust + "'" + 
-                        " AND ar_status = 'o' " +   
-                         " order by ar_cust, ar_nbr ;"); 
-                 } else {
-                 res = st.executeQuery("SELECT ar_cust, ar_nbr, ar_type, ar_effdate, ar_duedate, sh_po, " +
-                        " case when ar_duedate > curdate() then ar_open_amt else 0 end as '0', " +
-                        " case when ar_duedate <= curdate() and ar_duedate > curdate() - interval 30 day then ar_open_amt else 0 end as '30', " +
-                        " case when ar_duedate <= curdate() - interval 30 day and ar_duedate > curdate() - interval 60 day then ar_open_amt else 0 end as '60', " +
-                        " case when ar_duedate <= curdate() - interval 60 day and ar_duedate > curdate() - interval 90 day then ar_open_amt else 0 end as '90', " +
-                        " case when ar_duedate <= curdate() - interval 90 day then ar_open_amt else 0 end as '90p' " +
-                        " FROM  ar_mstr left outer join ship_mstr on sh_id = ar_nbr  " +
-                        " where ar_cust = " + "'" + cust + "'" + 
-                        " AND ar_status = 'o' " +      
-                         " order by ar_cust, ar_nbr ;");     
-                 }
-                  while (res.next()) {
-                  
-                        
+                sql = "SELECT ar_cust, ar_rmks, ar_type, ar_nbr, ar_effdate, ar_duedate, " +
+                    " case when ar_duedate > curdate() then ar_open_amt else 0 end as '0', " +
+                    " case when ar_duedate <= curdate() and ar_duedate > curdate() - interval 30 day then ar_open_amt else 0 end as '30', " +
+                    " case when ar_duedate <= curdate() - interval 30 day and ar_duedate > curdate() - interval 60 day then ar_open_amt else 0 end as '60', " +
+                    " case when ar_duedate <= curdate() - interval 60 day and ar_duedate > curdate() - interval 90 day then ar_open_amt else 0 end as '90', " +
+                    " case when ar_duedate <= curdate() - interval 90 day then ar_open_amt else 0 end as '90p' " +
+                    " FROM  ar_mstr " +
+                    " where ar_cust = ? " + 
+                    " AND ar_status = 'o' " +                                                                     
+                    " order by ar_cust, ar_nbr ;";                                                                 
+            }                                                                                                      
+            try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) :                
+            ds.getConnection());                                                                                   
+                PreparedStatement ps = con.prepareStatement(sql);) {                                               
+                ps.setString(1, cust);                                                                          
+                try (ResultSet res = ps.executeQuery();) {                                                         
+                    while (res.next()) {                                                                           
                         JSONArray rowArray = new JSONArray(); 
                         rowArray.put(res.getString("ar_cust"));
                         rowArray.put(res.getString("ar_nbr"));
@@ -1123,172 +1015,95 @@ public class farData {
                         rowArray.put(bsNumber(currformatDouble(res.getDouble("60"))));
                         rowArray.put(bsNumber(currformatDouble(res.getDouble("90"))));
                         rowArray.put(bsNumber(currformatDouble(res.getDouble("90p"))));
-                        jsonarray.put(rowArray);
-                        
-                }
-                  
-            
-                  
-                   
-                
-            } catch (SQLException s) {
-                MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
-            }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
-        }
-        return jsonarray.toString(); 
+                        jsonarray.put(rowArray);                                                                 
+                    }                                                                                              
+                }                                                                                                  
+            } catch (SQLException s) {                                                                             
+                MainFrame.bslog(s);                                                                                
+            }                                                                                                      
+            return jsonarray.toString();   
     }
     
-    public static String getARReferencesView(String cust, String curr) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-                 
-                res = st.executeQuery("select * from ar_mstr where ar_cust = " + "'" + cust + "'" +
-                        " AND ar_curr = " + "'" + curr + "'" + 
-                        " AND ar_status = 'o' " + ";");
-                
-                  while (res.next()) {
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put(res.getString("ar_nbr"));
-                        rowArray.put(getDateDB(res.getString("ar_discdate")));
-                        rowArray.put(getDateDB(res.getString("ar_duedate")));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_amt")))); 
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_applied"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_open_amt"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_amt_tax"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_termsdisc_amt"))));
-                        rowArray.put(res.getString("ar_curr"));
-                        jsonarray.put(rowArray);
-                }
-                  
-            
-                  
-                   
-                
+    public static String getARReferencesView(String cust, String curr) {                                       
+            JSONArray jsonarray = new JSONArray();                                                                 
+            String sql = "select * from ar_mstr where ar_cust = ? AND ar_curr = ? AND ar_status = 'o' ;";          
+            try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection());                                                                                   
+                PreparedStatement ps = con.prepareStatement(sql);) {                                               
+                ps.setString(1, cust);                                                                             
+                ps.setString(2, curr);                                                                             
+                try (ResultSet res = ps.executeQuery();) {                                                         
+                    while (res.next()) {                                                                           
+                        JSONArray rowArray = new JSONArray();                                                      
+                        rowArray.put(res.getString("ar_nbr"));                                                     
+                        rowArray.put(getDateDB(res.getString("ar_discdate")));                                     
+                        rowArray.put(getDateDB(res.getString("ar_duedate")));                                      
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_amt"))));                         
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_applied"))));                     
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_open_amt"))));                    
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_amt_tax"))));                     
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_termsdisc_amt"))));               
+                        rowArray.put(res.getString("ar_curr"));                                                    
+                        jsonarray.put(rowArray);                                                                   
+                    }                                                                                              
+                }                                                                                                  
             } catch (SQLException s) {
                 MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
             }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
+            return jsonarray.toString(); 
         }
-        return jsonarray.toString(); 
-    }
-    
+
     public static String getARTransactionsView(String[] keys) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-                 
-                if (keys[4].equals("ALL")) {
-                     res = st.executeQuery("SELECT * " +
-                        " FROM  ar_mstr " +
-                        " where ar_cust >= " + "'" + keys[0] + "'" + 
-                        " AND ar_cust <= " + "'" + keys[1] + "'" + 
-                        " AND ar_effdate >= " + "'" + keys[2] + "'" + 
-                        " AND ar_effdate <= " + "'" + keys[3] + "'" + 
-                         " order by ar_cust;");    
-                 } else {
-                     res = st.executeQuery("SELECT * " +
-                        " FROM  ar_mstr " +
-                        " where ar_cust >= " + "'" + keys[0] + "'" + 
-                        " AND ar_cust <= " + "'" + keys[1] + "'" + 
-                        " AND ar_effdate >= " + "'" + keys[2] + "'" + 
-                        " AND ar_effdate <= " + "'" + keys[3] + "'" + 
-                        " AND ar_type = " + "'" + keys[4] + "'" +
-                         " order by ar_cust;");    
-                 }
-               
-                  while (res.next()) {
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put("detail");
-                        rowArray.put(res.getString("ar_id"));
-                        rowArray.put(res.getString("ar_nbr"));
-                        rowArray.put(res.getString("ar_cust"));
-                        rowArray.put(res.getString("ar_type"));
-                        rowArray.put(getDateDB(res.getString("ar_effdate")));
-                        rowArray.put(res.getString("ar_status"));
-                        rowArray.put(res.getString("ar_ref"));
-                        rowArray.put(res.getString("ar_rmks"));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_amt")))); 
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_applied"))));
-                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_open_amt")))); 
-                        jsonarray.put(rowArray);
-                }
-                  
-            
-                  
-                   
-                
-            } catch (SQLException s) {
+            JSONArray jsonarray = new JSONArray();
+            boolean allTypes = keys[4].equals("ALL");
+            String sql = "SELECT * " +
+                " FROM ar_mstr " +
+                " where ar_cust >= ? " +
+                " AND ar_cust <= ? " +
+                " AND ar_effdate >= ? " +
+                " AND ar_effdate <= ? " +
+                (allTypes ? "" : " AND ar_type = ? ") +
+                " order by ar_cust;";
+            try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) :  ds.getConnection());                                                                                   
+                PreparedStatement ps = con.prepareStatement(sql);) {                                               
+                ps.setString(1, keys[0]);                                                                          
+                ps.setString(2, keys[1]);                                                                          
+                ps.setString(3, keys[2]);                                                                          
+                ps.setString(4, keys[3]);                                                                          
+                if (!allTypes) {                                                                                   
+                    ps.setString(5, keys[4]);                                                                      
+                }                                                                                                  
+                try (ResultSet res = ps.executeQuery();) {                                                         
+                    while (res.next()) {                                                                           
+                        JSONArray rowArray = new JSONArray();                                                      
+                        rowArray.put("detail");                                                                    
+                        rowArray.put(res.getString("ar_id"));                                                      
+                        rowArray.put(res.getString("ar_nbr"));                                                     
+                        rowArray.put(res.getString("ar_cust"));                                                    
+                        rowArray.put(res.getString("ar_type"));                                                    
+                        rowArray.put(getDateDB(res.getString("ar_effdate")));                                      
+                        rowArray.put(res.getString("ar_status"));                                                  
+                        rowArray.put(res.getString("ar_ref"));                                                     
+                        rowArray.put(res.getString("ar_rmks"));                                                    
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_amt"))));                         
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_applied"))));                     
+                        rowArray.put(bsNumber(currformatDouble(res.getDouble("ar_open_amt"))));                    
+                        jsonarray.put(rowArray);                                                                   
+                    }                                                                                              
+                }                                                                                                  
+            } catch (SQLException s) {                                                                             
                 MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
             }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
+            return jsonarray.toString(); 
         }
-        return jsonarray.toString(); 
-    }
-    
-    public static String getARTransactionsDetView(String id) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-                 
-                res = st.executeQuery("SELECT * " +
-                        " FROM  ard_mstr " +
-                        " where ard_nbr = " + "'" +id + "'" + 
-                         " order by ard_line;"); 
-              
-                  while (res.next()) {
+
+    public static String getARTransactionsDetView(String id) {                                       
+            JSONArray jsonarray = new JSONArray();                                                                 
+            String sql = "SELECT * FROM  ard_mstr where ard_nbr = ? order by ard_line;";          
+            try (Connection con = (ds == null ? DriverManager.getConnection(url + db, user, pass) : ds.getConnection());                                                                                   
+                PreparedStatement ps = con.prepareStatement(sql);) {                                               
+                ps.setString(1, id);                                                                               
+                try (ResultSet res = ps.executeQuery();) {                                                         
+                    while (res.next()) {
                         JSONArray rowArray = new JSONArray();
                         rowArray.put(res.getString("ard_nbr"));
                         rowArray.put(res.getString("ard_cust"));
@@ -1299,29 +1114,14 @@ public class farData {
                         rowArray.put(res.getString("ard_cc"));
                         rowArray.put(bsNumber(currformatDouble(res.getDouble("ard_amt")))); 
                         jsonarray.put(rowArray);
-                }
-                  
-            
-                  
-                   
-                
+                }                                                                                          
+                }                                                                                                  
             } catch (SQLException s) {
                 MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
             }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
+            return jsonarray.toString(); 
         }
-        return jsonarray.toString(); 
-    }
-    
+
     
     public static void _updateCustAR(String cust, Connection bscon) throws SQLException {
            
@@ -1405,7 +1205,15 @@ public class farData {
            
     }
     
-    public static void _updateCustLastOrderDate(String cust, Connection bscon) throws SQLException {
+    public static void _updateCustLastOrderDate(String cust, Connection bscon) throws SQLException 
+    
+    
+    
+    
+    
+    
+    
+    {
            
         try (Statement st = bscon.createStatement()) {
             String today = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));

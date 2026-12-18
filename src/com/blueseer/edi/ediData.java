@@ -5177,7 +5177,7 @@ public class ediData {
     }
     
     
-    public static String getAS2LogView(String as2id, String site, String fromdate, String todate) {
+    public static String getAS2LogViewOld(String as2id, String site, String fromdate, String todate) {
         JSONArray jsonarray = new JSONArray();
         try {
             
@@ -5239,7 +5239,54 @@ public class ediData {
        return jsonarray.toString(); 
     }
     
-    
+    public static String getAS2LogView(String as2id, String site, String fromdate, String todate) {
+        JSONArray jsonarray = new JSONArray();
+        boolean hasAs2Id = as2id != null && !as2id.isEmpty();
+        String idFilter = hasAs2Id ? "as2l_id >= ? AND as2l_id <= ? AND " : "";
+        String sql = "SELECT * FROM as2_log " +
+                "left outer join as2_mstr on as2_id = as2l_id " +
+                "where " + idFilter +
+                "as2l_datetime >= ? " +
+                "AND as2l_datetime <= ? " +
+                "AND as2l_site = ? " +
+                "order by as2l_datetime desc ;";
+
+        try (Connection con = (ds != null)
+                    ? ds.getConnection()
+                    : DriverManager.getConnection(url + db, user, pass);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            int paramIndex = 1;
+            if (hasAs2Id) {
+                ps.setString(paramIndex++, as2id);
+                ps.setString(paramIndex++, as2id);
+            }
+            ps.setString(paramIndex++, fromdate + "000000");
+            ps.setString(paramIndex++, todate + "235959");
+            ps.setString(paramIndex++, site);
+
+            try (ResultSet res = ps.executeQuery()) {
+                while (res.next()) {
+                    JSONArray rowArray = new JSONArray();
+                    rowArray.put("detail");
+                    rowArray.put(res.getString("as2l_logid"));
+                    rowArray.put(res.getString("as2l_id"));
+                    rowArray.put(res.getString("as2_desc"));
+                    rowArray.put(res.getString("as2l_datetime"));
+                    rowArray.put(res.getString("as2l_dir"));
+                    rowArray.put(res.getString("as2l_mdn"));
+                    rowArray.put(res.getString("as2l_status"));
+                    jsonarray.put(rowArray);
+                }
+            }
+        } catch (SQLException s) {
+            MainFrame.bslog(s);
+        } catch (Exception e) {
+            MainFrame.bslog(e);
+        }
+
+        return jsonarray.toString();
+    }
     
     public static String getAS2LogDetailDetail(String key) {
         JSONArray jsonarray = new JSONArray();
