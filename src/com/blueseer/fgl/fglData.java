@@ -6322,7 +6322,7 @@ public class fglData {
                     double variance = 0;
                     double variancetot = 0;
                     
-                    ArrayList<vod_mstr> vod = _getVodMstr(new String[]{ap.ap_nbr()}, bscon, ps, res);
+                    ArrayList<vod_mstr> vod = _getVodMstr(new String[]{ap.ap_nbr()}, bscon);
                     res.close();
                     
                     if (ps != null) {

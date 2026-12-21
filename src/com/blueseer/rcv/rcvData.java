@@ -201,9 +201,9 @@ public class rcvData {
             
             // if auto-vouchering....ap and vod should not be null...otherwise pass null,null to method
             if (ap != null && vod != null) {
-                 _addAPMstr(ap, bscon, ps, res);  
+                 _addAPMstr(ap, bscon);  
                 for (vod_mstr z : vod) {
-                    _addVODMstr(z, bscon, ps, res);
+                    _addVODMstr(z, bscon);
                 }
                 
                 // update receiver lines

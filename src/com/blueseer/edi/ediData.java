@@ -4679,7 +4679,7 @@ public class ediData {
         return lines;
     }
     
-    public static String getEDITransBrowseDocView(String tradeid, String indoc, String outdoc, String ref, String site, String fromdate, String todate) {
+    public static String getEDITransBrowseDocViewOld(String tradeid, String indoc, String outdoc, String ref, String site, String fromdate, String todate) {
         JSONArray jsonarray = new JSONArray();
         try {
             
@@ -4797,7 +4797,112 @@ public class ediData {
        return jsonarray.toString(); 
     }
     
-    public static String getEDITransBrowseFileView(String tradeid, String indoc, String outdoc, String ref, String site, String fromdate, String todate) {
+    public static String getEDITransBrowseDocView(String tradeid, String indoc, String outdoc, String ref, String site, String fromdate, String todate) {
+    JSONArray jsonarray = new JSONArray();
+
+    boolean hasRef = ref != null && !ref.isEmpty();
+    boolean hasTradeId = tradeid != null && !tradeid.isEmpty();
+    boolean hasInDoc = indoc != null && !indoc.isEmpty();
+    boolean hasOutDoc = outdoc != null && !outdoc.isBlank();
+
+    // Preserve original query behavior:
+    // 1. If ref is provided, it overrides the other filters and ignores the date range.
+    // 2. If both tradeid and indoc are empty (and no ref), use the correlated subquery for detstatus.
+    boolean useSubquery = !hasRef && !hasTradeId && !hasInDoc;
+
+    StringBuilder sql = new StringBuilder(
+        "SELECT edx_id, edx_comkey, edx_indoctype, edx_outdoctype, " +
+        "       edx_sender, edx_receiver, edx_infiletype, edx_inbatch, edx_outbatch, " +
+        "       edx_ref, edx_ts, edx_ack, edx_status, edx_outfiletype, "
+    );
+
+    if (useSubquery) {
+        sql.append("(SELECT elg_severity FROM edi_log " +
+                   " WHERE elg_idxnbr = edx_id AND elg_comkey = edx_comkey " +
+                   " ORDER BY elg_id DESC LIMIT 1) AS detstatus " +
+                   "FROM edi_idx ");
+    } else {
+        sql.append("COALESCE(elg_severity, 'success') AS detstatus " +
+                   "FROM edi_idx " +
+                   "LEFT OUTER JOIN edi_log ON elg_comkey = edx_comkey AND elg_severity = 'error' ");
+    }
+
+    sql.append("WHERE edx_site = ? ");
+
+    if (hasRef) {
+        sql.append("AND edx_ref LIKE ? ");
+    } else {
+        if (hasTradeId) {
+            sql.append("AND edx_sender = ? ");
+        }
+        if (hasInDoc) {
+            sql.append("AND edx_indoctype = ? ");
+        }
+        sql.append("AND edx_ts >= ? AND edx_ts <= ? ");
+    }
+
+    if (hasOutDoc) {
+        sql.append("AND edx_outdoctype = ? ");
+    }
+
+    sql.append("ORDER BY edx_id DESC");
+
+    try (Connection con = (ds != null)
+                ? ds.getConnection()
+                : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql.toString())) {
+
+        int paramIndex = 1;
+        ps.setString(paramIndex++, site);
+
+        if (hasRef) {
+            ps.setString(paramIndex++, "%" + ref + "%");
+        } else {
+            if (hasTradeId) {
+                ps.setString(paramIndex++, tradeid);
+            }
+            if (hasInDoc) {
+                ps.setString(paramIndex++, indoc);
+            }
+            ps.setString(paramIndex++, fromdate + " 00:00:00");
+            ps.setString(paramIndex++, todate + " 23:59:59");
+        }
+
+        if (hasOutDoc) {
+            ps.setString(paramIndex++, outdoc);
+        }
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                JSONArray rowArray = new JSONArray();
+                rowArray.put("detail");
+                rowArray.put(res.getString("edx_id"));
+                rowArray.put(res.getString("edx_comkey"));
+                rowArray.put(res.getString("edx_sender"));
+                rowArray.put(res.getString("edx_receiver"));
+                rowArray.put(res.getString("edx_ts"));
+                rowArray.put(res.getString("edx_infiletype"));
+                rowArray.put(res.getString("edx_indoctype"));
+                rowArray.put(res.getString("edx_inbatch"));
+                rowArray.put(res.getString("edx_ref"));
+                rowArray.put(res.getString("edx_outfiletype"));
+                rowArray.put(res.getString("edx_outdoctype"));
+                rowArray.put(res.getString("edx_outbatch"));
+                rowArray.put("inview");
+                rowArray.put("outview");
+                rowArray.put(res.getString("detstatus"));
+                rowArray.put(res.getString("edx_ack"));
+                jsonarray.put(rowArray);
+            }
+        }
+    } catch (Exception e) {
+        MainFrame.bslog(e);
+    }
+
+    return jsonarray.toString();
+}
+    
+    public static String getEDITransBrowseFileViewOld(String tradeid, String indoc, String outdoc, String ref, String site, String fromdate, String todate) {
         JSONArray jsonarray = new JSONArray();
         try {
             
@@ -4886,6 +4991,74 @@ public class ediData {
        return jsonarray.toString(); 
     }
     
+    public static String getEDITransBrowseFileView(String tradeid, String indoc, String outdoc, String ref, String site, String fromdate, String todate) {
+    JSONArray jsonarray = new JSONArray();
+
+    boolean hasTradeId = tradeid != null && !tradeid.isEmpty();
+    boolean hasInDoc = indoc != null && !indoc.isEmpty();
+    
+
+    StringBuilder sql = new StringBuilder(
+        "SELECT edf_id, edf_comkey, edf_partner, edf_filetype, " +
+        "       edf_doctype, edf_ts, edf_file, edf_dir, edf_status " +
+        "FROM edi_file " +
+        "WHERE edf_site = ? " +
+        "  AND edf_ts >= ? " +
+        "  AND edf_ts <= ? "
+    );
+
+    if (hasTradeId) {
+        sql.append("AND edf_partner = ? ");
+    }
+    if (hasInDoc) {
+        sql.append("AND edf_doctype = ? ");
+    }
+   
+
+    sql.append("ORDER BY edf_id DESC");
+
+    try (Connection con = (ds != null)
+                ? ds.getConnection()
+                : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql.toString())) {
+
+        int paramIndex = 1;
+        ps.setString(paramIndex++, site);
+        ps.setString(paramIndex++, fromdate + " 00:00:00");
+        ps.setString(paramIndex++, todate + " 23:59:59");
+
+        if (hasTradeId) {
+            ps.setString(paramIndex++, tradeid);
+        }
+        if (hasInDoc) {
+            ps.setString(paramIndex++, indoc);
+        }
+       
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                JSONArray rowArray = new JSONArray();
+                rowArray.put("detail");
+                rowArray.put(res.getString("edf_id"));
+                rowArray.put(res.getString("edf_comkey"));
+                rowArray.put(res.getString("edf_partner"));
+                rowArray.put(res.getString("edf_filetype"));
+                rowArray.put(res.getString("edf_doctype"));
+                rowArray.put(res.getString("edf_ts"));
+                rowArray.put(res.getString("edf_file"));
+                rowArray.put(res.getString("edf_dir"));
+                rowArray.put("find");
+                rowArray.put(res.getString("edf_status"));
+                jsonarray.put(rowArray);
+            }
+        }
+    } catch (Exception e) {
+        MainFrame.bslog(e);
+    }
+
+    return jsonarray.toString();
+}
+
     public static String getEDITransBrowseDetail(String comkey, String idxkey) {
         JSONArray jsonarray = new JSONArray();        
         String sql;
@@ -5175,119 +5348,55 @@ public class ediData {
         }
        return jsonarray.toString(); 
     }
-    
-    
-    public static String getAS2LogViewOld(String as2id, String site, String fromdate, String todate) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            
-            try{
-                if (as2id.isEmpty()) {
-                    res = st.executeQuery("SELECT * FROM as2_log  " +
-                    " left outer join as2_mstr on as2_id = as2l_id " +        
-                    " where as2l_datetime >= " + "'" + fromdate + "000000" + "'" +
-                    " AND as2l_datetime <= " + "'" + todate  + "235959" + "'" + 
-                    " AND as2l_site = " + "'" + site + "'" +         
-                    " order by as2l_datetime desc ;" ) ;
-                    } else {
-                    res = st.executeQuery("SELECT * FROM as2_log  " +
-                    " left outer join as2_mstr on as2_id = as2l_id " +        
-                    " where as2l_id >= " + "'" + as2id + "'" +
-                    " AND as2l_id <= " + "'" + as2id + "'" +        
-                    " AND as2l_datetime >= " + "'" + fromdate + "000000" + "'" +
-                    " AND as2l_datetime <= " + "'" + todate  + "235959" + "'" + 
-                    " AND as2l_site = " + "'" + site + "'" +         
-                    " order by as2l_datetime desc ;" ) ;    
-                    }
-                
-                 
-                    while (res.next()) {
-                        
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put("detail");
-                        rowArray.put(res.getString("as2l_logid"));
-                        rowArray.put(res.getString("as2l_id"));
-                        rowArray.put(res.getString("as2_desc"));
-                        rowArray.put(res.getString("as2l_datetime"));
-                        rowArray.put(res.getString("as2l_dir"));
-                        rowArray.put(res.getString("as2l_mdn"));
-                        rowArray.put(res.getString("as2l_status"));
-                        jsonarray.put(rowArray);
-                    }
-           }
-            catch (SQLException s){
-                 MainFrame.bslog(s);
-             } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
-            }
-        }
-        catch (Exception e){
-            MainFrame.bslog(e);
-            
-        }
-       return jsonarray.toString(); 
-    }
-    
+        
     public static String getAS2LogView(String as2id, String site, String fromdate, String todate) {
-        JSONArray jsonarray = new JSONArray();
-        boolean hasAs2Id = as2id != null && !as2id.isEmpty();
-        String idFilter = hasAs2Id ? "as2l_id >= ? AND as2l_id <= ? AND " : "";
-        String sql = "SELECT * FROM as2_log " +
-                "left outer join as2_mstr on as2_id = as2l_id " +
-                "where " + idFilter +
-                "as2l_datetime >= ? " +
-                "AND as2l_datetime <= ? " +
-                "AND as2l_site = ? " +
-                "order by as2l_datetime desc ;";
+    JSONArray jsonarray = new JSONArray();
+    boolean hasAs2Id = as2id != null && !as2id.isEmpty();
 
-        try (Connection con = (ds != null)
-                    ? ds.getConnection()
-                    : DriverManager.getConnection(url + db, user, pass);
-             PreparedStatement ps = con.prepareStatement(sql)) {
+    String sql = "SELECT l.as2l_logid, l.as2l_id, m.as2_desc, l.as2l_datetime, " +
+                 "       l.as2l_dir, l.as2l_mdn, l.as2l_status " +
+                 "FROM as2_log l " +
+                 "LEFT OUTER JOIN as2_mstr m ON m.as2_id = l.as2l_id " +
+                 "WHERE " + (hasAs2Id ? "l.as2l_id = ? AND " : "") +
+                 "      l.as2l_datetime >= ? " +
+                 "  AND l.as2l_datetime <= ? " +
+                 "  AND l.as2l_site = ? " +
+                 "ORDER BY l.as2l_datetime DESC";
 
-            int paramIndex = 1;
-            if (hasAs2Id) {
-                ps.setString(paramIndex++, as2id);
-                ps.setString(paramIndex++, as2id);
-            }
-            ps.setString(paramIndex++, fromdate + "000000");
-            ps.setString(paramIndex++, todate + "235959");
-            ps.setString(paramIndex++, site);
+    try (Connection con = (ds != null)
+                ? ds.getConnection()
+                : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
 
-            try (ResultSet res = ps.executeQuery()) {
-                while (res.next()) {
-                    JSONArray rowArray = new JSONArray();
-                    rowArray.put("detail");
-                    rowArray.put(res.getString("as2l_logid"));
-                    rowArray.put(res.getString("as2l_id"));
-                    rowArray.put(res.getString("as2_desc"));
-                    rowArray.put(res.getString("as2l_datetime"));
-                    rowArray.put(res.getString("as2l_dir"));
-                    rowArray.put(res.getString("as2l_mdn"));
-                    rowArray.put(res.getString("as2l_status"));
-                    jsonarray.put(rowArray);
-                }
-            }
-        } catch (SQLException s) {
-            MainFrame.bslog(s);
-        } catch (Exception e) {
-            MainFrame.bslog(e);
+        int paramIndex = 1;
+        if (hasAs2Id) {
+            ps.setString(paramIndex++, as2id);
         }
+        ps.setString(paramIndex++, fromdate + "000000");
+        ps.setString(paramIndex++, todate + "235959");
+        ps.setString(paramIndex++, site);
 
-        return jsonarray.toString();
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                JSONArray rowArray = new JSONArray();
+                rowArray.put("detail");
+                rowArray.put(res.getString("as2l_logid"));
+                rowArray.put(res.getString("as2l_id"));
+                rowArray.put(res.getString("as2_desc"));
+                rowArray.put(res.getString("as2l_datetime"));
+                rowArray.put(res.getString("as2l_dir"));
+                rowArray.put(res.getString("as2l_mdn"));
+                rowArray.put(res.getString("as2l_status"));
+                jsonarray.put(rowArray);
+            }
+        }
+    } catch (Exception e) {
+        MainFrame.bslog(e);
     }
-    
+
+    return jsonarray.toString();
+}
+
     public static String getAS2LogDetailDetail(String key) {
         JSONArray jsonarray = new JSONArray();
         try {

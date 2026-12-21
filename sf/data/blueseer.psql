@@ -1,0 +1,3507 @@
+CREATE TABLE IF NOT EXISTS "ac_mstr" (
+  "ac_id" varchar(12)  PRIMARY KEY DEFAULT '',
+  "ac_desc" varchar(50)  DEFAULT '',
+  "ac_type" varchar(1)  DEFAULT '',
+  "ac_cur" varchar(10)  DEFAULT '',
+  "ac_display" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "acb_mstr" (
+  "acb_acct" varchar(12)  DEFAULT '',
+  "acb_cc" varchar(4)  DEFAULT '',
+  "acb_per" smallint  DEFAULT 0,
+  "acb_year" smallint  DEFAULT 0,
+  "acb_amt" decimal(15,2)  DEFAULT 0.00,
+  "acb_site" varchar(10)  DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS "acb_acctperyear" ON "acb_mstr" ("acb_acct", "acb_per", "acb_year");
+
+CREATE TABLE IF NOT EXISTS "exp_mstr" (
+  "exp_id" varchar(10)  PRIMARY KEY DEFAULT '',
+  "exp_site" varchar(10)  DEFAULT '',
+  "exp_entity" varchar(20)  DEFAULT '',
+  "exp_name" varchar(50)  DEFAULT '',
+  "exp_acct" varchar(12)  DEFAULT '',
+  "exp_cc" varchar(8)  DEFAULT '',
+  "exp_createdate" date DEFAULT NULL,
+  "exp_changedate" date DEFAULT NULL,
+  "exp_userid" varchar(20)  DEFAULT '',
+  "exp_desc" varchar(50)  DEFAULT '',
+  "exp_ref" varchar(80)  DEFAULT '',
+  "exp_amt" decimal(14,2)  DEFAULT 0.00,
+  "exp_active" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "edp_partner" (
+  "edp_id" varchar(15)  DEFAULT '',
+  "edp_desc" varchar(50)  DEFAULT '',
+  "edp_site" varchar(10)  DEFAULT '',
+  "edp_type" varchar(30)  DEFAULT '',
+  "edp_defoutdir" varchar(200)  DEFAULT '',
+  "edp_defindir" varchar(200)  DEFAULT '',
+  "edp_outwkfl" varchar(30)  DEFAULT '',
+  "edp_inwkfl" varchar(30)  DEFAULT '',
+  "edp_outenabled" smallint  DEFAULT 0,
+  "edp_inenabled" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "edpd_partner" (
+  "edpd_parent" varchar(15)  DEFAULT '',
+  "edpd_alias" varchar(15)  DEFAULT '',
+  "edpd_default" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "as2_mstr" (
+  "as2_id" varchar(30)  DEFAULT '',
+  "as2_desc" varchar(130)  DEFAULT '',
+  "as2_version" varchar(15)  DEFAULT '',
+  "as2_url" varchar(80)  DEFAULT '',
+  "as2_port" varchar(10)  DEFAULT '',
+  "as2_path" varchar(80)  DEFAULT '',
+  "as2_user" varchar(50)  DEFAULT '',
+  "as2_pass" varchar(80)  DEFAULT '',
+  "as2_key" varchar(120)  DEFAULT '',
+  "as2_protocol" varchar(30)  DEFAULT '',
+  "as2_class" varchar(30)  DEFAULT '',
+  "as2_indir" varchar(100)  DEFAULT '',
+  "as2_outdir" varchar(100)  DEFAULT '',
+  "as2_encrypted" smallint  DEFAULT 0,
+  "as2_signed" smallint  DEFAULT 0,
+  "as2_enccert" varchar(120)  DEFAULT '',
+  "as2_enabled" smallint  DEFAULT 0,
+  "as2_forceencrypted" smallint  DEFAULT 0,
+  "as2_forcesigned" smallint  DEFAULT 0,
+  "as2_signcert" varchar(120)  DEFAULT '',
+  "as2_encalgo" varchar(30)  DEFAULT '',
+  "as2_signalgo" varchar(30)  DEFAULT '',
+  "as2_micalgo" varchar(30)  DEFAULT '',
+  "as2_contenttype" varchar(70)  DEFAULT '',
+  "as2_sysas2id" varchar(50)  DEFAULT '',
+  "as2_site" varchar(10)  DEFAULT '',
+  "as2_inwkf" varchar(30)  DEFAULT '',
+  "as2_outwkf" varchar(30)  DEFAULT '',
+  "as2_sysenccert" varchar(120)  DEFAULT '',
+  "as2_syssigncert" varchar(120)  DEFAULT '',
+  "as2_syscert_bool" smallint  DEFAULT 0,
+  "as2_signmdn" smallint  DEFAULT 0,
+  "as2_flatmdn" smallint  DEFAULT 0,
+  "as2_eol" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "api_mstr" (
+  "api_id" varchar(30)  DEFAULT '',
+  "api_desc" varchar(130)  DEFAULT '',
+  "api_version" varchar(15)  DEFAULT '',
+  "api_url" varchar(80)  DEFAULT '',
+  "api_port" varchar(10)  DEFAULT '',
+  "api_path" varchar(80)  DEFAULT '',
+  "api_user" varchar(50)  DEFAULT '',
+  "api_pass" varchar(80)  DEFAULT '',
+  "api_key" varchar(120)  DEFAULT '',
+  "api_keylabel" varchar(120)  DEFAULT '',
+  "api_protocol" varchar(30)  DEFAULT '',
+  "api_class" varchar(30)  DEFAULT '',
+  "api_encrypted" smallint  DEFAULT 0,
+  "api_signed" smallint  DEFAULT 0,
+  "api_contenttype" varchar(120)  DEFAULT '',
+  "api_auth" varchar(20)  DEFAULT '',
+  "api_char1" varchar(100)  DEFAULT '',
+  "api_char2" varchar(100)  DEFAULT '',
+  "api_char3" varchar(100)  DEFAULT '',
+  "api_notes" varchar(1000)  DEFAULT '',
+  "api_site" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "api_det" (
+  "apid_id" varchar(30)  DEFAULT '',
+  "apid_method" varchar(50)  DEFAULT '',
+  "apid_seq" smallint  DEFAULT 0,
+  "apid_verb" varchar(50)  DEFAULT '',
+  "apid_type" varchar(50)  DEFAULT '',
+  "apid_path" varchar(100)  DEFAULT '',
+  "apid_key" varchar(100)  DEFAULT '',
+  "apid_value" varchar(100)  DEFAULT '',
+  "apid_source" varchar(100)  DEFAULT '',
+  "apid_destination" varchar(100)  DEFAULT '',
+  "apid_enabled" smallint  DEFAULT 0,
+  "apid_char1" varchar(100)  DEFAULT '',
+  "apid_char2" varchar(100)  DEFAULT '',
+  "apid_char3" varchar(100)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "api_meta" (
+  "apim_id" varchar(30)  DEFAULT '',
+  "apim_key" varchar(100)  DEFAULT '',
+  "apim_value" varchar(100)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "apid_meta" (
+  "apidm_id" varchar(30)  DEFAULT '',
+  "apidm_method" varchar(50)  DEFAULT '',
+  "apidm_key" varchar(100)  DEFAULT '',
+  "apidm_value" varchar(100)  DEFAULT '',
+  "apidm_httphead" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "map_mstr" (
+  "map_id" varchar(80)  DEFAULT '',
+  "map_desc" varchar(130)  DEFAULT '',
+  "map_version" varchar(15)  DEFAULT '',
+  "map_ifs" varchar(30)  DEFAULT '',
+  "map_ofs" varchar(30)  DEFAULT '',
+  "map_indoctype" varchar(30)  DEFAULT '',
+  "map_infiletype" varchar(30)  DEFAULT '',
+  "map_outdoctype" varchar(30)  DEFAULT '',
+  "map_outfiletype" varchar(30)  DEFAULT '',
+  "map_source" varchar(200)  DEFAULT '',
+  "map_package" varchar(30)  DEFAULT '',
+  "map_internal" smallint  DEFAULT 0,
+  "map_site" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "dfs_mstr" (
+  "dfs_id" varchar(30)  DEFAULT '',
+  "dfs_desc" varchar(130)  DEFAULT '',
+  "dfs_version" varchar(15)  DEFAULT '',
+  "dfs_doctype" varchar(15)  DEFAULT '',
+  "dfs_filetype" varchar(15)  DEFAULT '',
+  "dfs_delimiter" smallint  DEFAULT 0,
+  "dfs_misc" varchar(50)  DEFAULT '',
+  "dfs_suppressemptytag" smallint  DEFAULT 0,
+  "dfs_site" varchar(10)  DEFAULT '',
+  "dfs_suppressroot" smallint  DEFAULT 0,
+  "dfs_wraparray" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "ap_ctrl" (
+  "apc_bank" varchar(10)  DEFAULT '',
+  "apc_assetacct" varchar(12)  DEFAULT '',
+  "apc_autovoucher" smallint  DEFAULT 0,
+  "apc_apacct" varchar(12)  DEFAULT '',
+  "apc_varchar" varchar(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ap_mstr" (
+  "ap_id" serial PRIMARY KEY,
+  "ap_vend" varchar(10)  DEFAULT '',
+  "ap_nbr" varchar(30)  DEFAULT '',
+  "ap_amt" decimal(14,2)  DEFAULT 0.00,
+  "ap_base_amt" decimal(14,2)  DEFAULT 0.00,
+  "ap_effdate" date DEFAULT NULL,
+  "ap_entdate" date DEFAULT NULL,
+  "ap_duedate" date DEFAULT NULL,
+  "ap_type" varchar(1)  DEFAULT '',
+  "ap_rmks" varchar(50)  DEFAULT '',
+  "ap_ref" varchar(30)  DEFAULT '',
+  "ap_terms" varchar(30)  DEFAULT '',
+  "ap_acct" varchar(12)  DEFAULT '',
+  "ap_cc" varchar(4)  DEFAULT '',
+  "ap_applied" decimal(14,2)  DEFAULT 0.00,
+  "ap_status" varchar(1) DEFAULT '',
+  "ap_bank" varchar(10)  DEFAULT '',
+  "ap_curr" varchar(3)  DEFAULT '',
+  "ap_base_curr" varchar(3)  DEFAULT '',
+  "ap_check" varchar(30) DEFAULT '',
+  "ap_batch" integer  DEFAULT 0,
+  "ap_site" varchar(10) DEFAULT '',
+  "ap_subtype" varchar(20) DEFAULT '',
+  "ap_entrytype" varchar(20) DEFAULT '',
+  "ap_approved" smallint  DEFAULT 0,
+  "ap_approver" varchar(30) DEFAULT '',
+  "ap_amt_tax" decimal(14,2)  DEFAULT 0.00,
+  "ap_amt_sac" decimal(14,2)  DEFAULT 0.00,
+  "ap_paymethod" varchar(20) DEFAULT '',
+  "ap_misc1" varchar(50) DEFAULT '',
+  "ap_misc2" varchar(50) DEFAULT '',
+  "ap_misc3" varchar(50) DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "apd_mstr" (
+  "apd_batch" integer  DEFAULT 0,
+  "apd_vend" varchar(10) DEFAULT '',
+  "apd_nbr" varchar(30) DEFAULT '',
+  "apd_ref" varchar(30) DEFAULT '',
+  "apd_check" varchar(30) DEFAULT '',
+  "apd_voamt" decimal(14,2) DEFAULT 0.00
+);
+
+CREATE TABLE IF NOT EXISTS "ar_ctrl" (
+  "arc_bank" varchar(10)  DEFAULT '',
+  "arc_default_acct" varchar(12)  DEFAULT '',
+  "arc_default_cc" varchar(10)  DEFAULT '',
+  "arc_sales_acct" varchar(12)  DEFAULT '',
+  "arc_sales_cc" varchar(4)  DEFAULT '',
+  "arc_asset_acct" varchar(12)  DEFAULT '',
+  "arc_asset_cc" varchar(4)  DEFAULT '',
+  "arc_fedtax_acct" varchar(12)  DEFAULT '',
+  "arc_fedtax_cc" varchar(4)  DEFAULT '',
+  "arc_statetax_acct" varchar(12)  DEFAULT '',
+  "arc_statetax_cc" varchar(4)  DEFAULT '',
+  "arc_localtax_acct" varchar(12)  DEFAULT '',
+  "arc_localtax_cc" varchar(4)  DEFAULT '',
+  "arc_othertax_acct" varchar(12)  DEFAULT '',
+  "arc_othertax_cc" varchar(4)  DEFAULT '',
+  "arc_varchar" varchar(50)  DEFAULT '',
+  "arc_salestax_acct" varchar(12)  DEFAULT '',
+  "arc_salestax_cc" varchar(4)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "pay_ctrl" (
+  "payc_bank" varchar(10)  DEFAULT '',
+  "payc_labor_acct" varchar(12)  DEFAULT '',
+  "payc_labor_cc" varchar(10)  DEFAULT '',
+  "payc_salaried_acct" varchar(12)  DEFAULT '',
+  "payc_salaried_cc" varchar(4)  DEFAULT '',
+  "payc_payrolltax_acct" varchar(12)  DEFAULT '',
+  "payc_payrolltax_cc" varchar(4)  DEFAULT '',
+  "payc_withhold_acct" varchar(12)  DEFAULT '',
+  "payc_varchar" varchar(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ar_mstr" (
+  "ar_id" serial PRIMARY KEY,
+  "ar_cust" varchar(10)  DEFAULT '',
+  "ar_nbr" varchar(30)  DEFAULT '',
+  "ar_amt" decimal(14,2)  DEFAULT 0.00,
+  "ar_base_amt" decimal(14,2)  DEFAULT 0.00,
+  "ar_amt_disc" decimal(14,2)  DEFAULT 0.00,
+  "ar_base_amt_disc" decimal(14,2)  DEFAULT 0.00,
+  "ar_amt_tax" decimal(14,2)  DEFAULT 0.00,
+  "ar_base_amt_tax" decimal(14,2)  DEFAULT 0.00,
+  "ar_tax_code" varchar(10)  DEFAULT '',
+  "ar_applied" decimal(14,2)  DEFAULT 0.00,
+  "ar_effdate" date DEFAULT NULL,
+  "ar_type" varchar(1)  DEFAULT '',
+  "ar_rmks" varchar(50)  DEFAULT '',
+  "ar_ref" varchar(30)  DEFAULT '',
+  "ar_acct" varchar(12)  DEFAULT '',
+  "ar_status" varchar(1)  DEFAULT '',
+  "ar_terms" varchar(30)  DEFAULT '',
+  "ar_entdate" date DEFAULT NULL,
+  "ar_duedate" date DEFAULT NULL,
+  "ar_cc" varchar(4)  DEFAULT '',
+  "ar_open_amt" decimal(14,2)  DEFAULT 0.00,
+  "ar_invdate" date DEFAULT NULL,
+  "ar_paiddate" date DEFAULT NULL,
+  "ar_discdate" date DEFAULT NULL,
+  "ar_site" varchar(10)  DEFAULT '',
+  "ar_bank" varchar(2)  DEFAULT '',
+  "ar_curr" varchar(3)  DEFAULT '',
+  "ar_base_curr" varchar(3)  DEFAULT '',
+  "ar_reverse" smallint  DEFAULT 0,
+  "ar_termsdisc_amt" decimal(14,5)  DEFAULT 0.00,
+  "ar_termsdisc_pct" decimal(14,2)  DEFAULT 0.00,
+  "ar_termsdisc_days" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "art_tax" (
+  "art_nbr" varchar(30)  DEFAULT '',
+  "art_desc" varchar(30)  DEFAULT '',
+  "art_type" varchar(30)  DEFAULT '',
+  "art_amt" decimal(18,8)  DEFAULT 0.00000,
+  "art_percent" decimal(18,8)  DEFAULT 0.00000
+);
+
+CREATE TABLE IF NOT EXISTS "ard_mstr" (
+  "ard_nbr" varchar(11)  DEFAULT '',
+  "ard_cust" varchar(10)  DEFAULT '',
+  "ard_ref" varchar(30)  DEFAULT '',
+  "ard_line" integer  DEFAULT 0,
+  "ard_date" date DEFAULT NULL,
+  "ard_amt" decimal(12,5)  DEFAULT 0.00000,
+  "ard_base_amt" decimal(12,5)  DEFAULT 0.00000,
+  "ard_amt_tax" decimal(12,5)  DEFAULT 0.00000,
+  "ard_base_amt_tax" decimal(12,5)  DEFAULT 0.00000,
+  "ard_curr" varchar(3)  DEFAULT '',
+  "ard_base_curr" varchar(3)  DEFAULT '',
+  "ard_acct" varchar(12)  DEFAULT '0',
+  "ard_cc" varchar(4)  DEFAULT '0',
+  "ard_deduction" decimal(12,5)  DEFAULT 0.00000
+);
+
+CREATE TABLE IF NOT EXISTS "bk_mstr" (
+  "bk_id" varchar(30)  DEFAULT '',
+  "bk_site" varchar(10)  DEFAULT '',
+  "bk_desc" varchar(50)  DEFAULT '',
+  "bk_acct" varchar(12) DEFAULT '',
+  "bk_cur" varchar(10) DEFAULT '',
+  "bk_active" smallint  DEFAULT 0,
+  "bk_route" varchar(10) DEFAULT '',
+  "bk_assignedID" varchar(10) DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "call_mstr" (
+  "call_id" varchar(18) ,
+  "call_desc" varchar(500)  DEFAULT '',
+  "call_outlet" varchar(50)  DEFAULT '',
+  "call_custtype" varchar(30)  DEFAULT '',
+  "call_similar" varchar(18)  DEFAULT '',
+  "call_mfg" varchar(50)  DEFAULT '',
+  "call_category" varchar(50)  DEFAULT '',
+  "call_app" varchar(50)  DEFAULT '',
+  "call_app_mfg" varchar(50)  DEFAULT '',
+  "call_date" date DEFAULT NULL,
+  "call_time" varchar(6)  DEFAULT '',
+  "call_name" varchar(50)  DEFAULT '',
+  "call_phone" varchar(15)  DEFAULT '',
+  "call_type" varchar(30)  DEFAULT '',
+  "call_custitem" varchar(50)  DEFAULT '',
+  "call_intpart" varchar(36)  DEFAULT '',
+  "call_misc1" varchar(30)  DEFAULT '',
+  "call_extlen" varchar(30)  DEFAULT '',
+  "call_comlen" varchar(30)  DEFAULT '',
+  "call_force" varchar(30)  DEFAULT '',
+  "call_stroke" varchar(30)  DEFAULT '',
+  "call_conn" varchar(50)  DEFAULT '',
+  "call_shconn" varchar(50)  DEFAULT '',
+  "call_calltype" varchar(20)  DEFAULT '',
+  "call_userid" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "clock_ctrl" (
+  "clctrl_scan" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "cm_mstr" (
+  "cm_code" varchar(10)  DEFAULT '',
+  "cm_site" varchar(10) DEFAULT '',
+  "cm_name" varchar(50) DEFAULT '',
+  "cm_line1" varchar(50) DEFAULT '',
+  "cm_line2" varchar(50) DEFAULT '',
+  "cm_line3" varchar(50) DEFAULT '',
+  "cm_city" varchar(50) DEFAULT '',
+  "cm_state" varchar(3) DEFAULT '',
+  "cm_zip" varchar(15) DEFAULT '',
+  "cm_country" varchar(3) DEFAULT '',
+  "cm_dateadd" date DEFAULT NULL,
+  "cm_datemod" date DEFAULT NULL,
+  "cm_usermod" varchar(10) DEFAULT '',
+  "cm_group" varchar(50) DEFAULT '',
+  "cm_market" varchar(50) DEFAULT '',
+  "cm_creditlimit" integer DEFAULT 0,
+  "cm_onhold" smallint DEFAULT 0,
+  "cm_carrier" varchar(50) DEFAULT '',
+  "cm_terms" varchar(30) DEFAULT '',
+  "cm_freight_type" varchar(30) DEFAULT '',
+  "cm_price_code" varchar(10) DEFAULT '',
+  "cm_disc_code" varchar(10) DEFAULT '',
+  "cm_tax_code" varchar(10) DEFAULT '',
+  "cm_salesperson" varchar(50) DEFAULT '',
+  "cm_ar_acct" varchar(12) DEFAULT '',
+  "cm_ar_cc" varchar(4) DEFAULT '',
+  "cm_remarks" varchar(500) DEFAULT '',
+  "cm_misc1" varchar(100) DEFAULT '',
+  "cm_bank" varchar(10)  DEFAULT '',
+  "cm_curr" varchar(3)  DEFAULT '',
+  "cm_logo" varchar(100)  DEFAULT '',
+  "cm_ps_jasper" varchar(100)  DEFAULT '',
+  "cm_iv_jasper" varchar(100)  DEFAULT '',
+  "cm_aliascode" varchar(50)  DEFAULT '',
+  "cm_label" varchar(100)  DEFAULT '',
+  "cm_phone" varchar(15)  DEFAULT '',
+  "cm_email" varchar(60)  DEFAULT '',
+  "cm_is855export" smallint  DEFAULT 0,
+  "cm_is856export" smallint  DEFAULT 0,
+  "cm_is810export" smallint  DEFAULT 0,
+  "cm_cascade" smallint  DEFAULT 0,
+  "cm_highbal" decimal(18,2)  DEFAULT 0,
+  "cm_avgdays" integer  DEFAULT 0,
+  "cm_lastpaydate" date DEFAULT NULL,
+  "cm_lastselldate" date DEFAULT NULL,
+  "cm_municipality" varchar(70)  DEFAULT '',
+  "cm_county" varchar(70)  DEFAULT '',
+  "cm_tax_exempt" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "cmc_det" (
+  "cmc_id" serial PRIMARY KEY,
+  "cmc_code" varchar(50)  DEFAULT '',
+  "cmc_type" varchar(50)  DEFAULT '',
+  "cmc_name" varchar(100)  DEFAULT '',
+  "cmc_phone" varchar(25)  DEFAULT '',
+  "cmc_fax" varchar(25)  DEFAULT '',
+  "cmc_email" varchar(100)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "edi_mstr" (
+  "edi_id" varchar(30)  DEFAULT '',
+  "edi_doc" varchar(15)  DEFAULT '',
+  "edi_filetype" varchar(10)  DEFAULT '',
+  "edi_sndisa" varchar(15)  DEFAULT '',
+  "edi_dir" smallint  DEFAULT 0,
+  "edi_map" varchar(30)  DEFAULT '',
+  "edi_sndq" varchar(2)  DEFAULT '',
+  "edi_sndgs" varchar(15)  DEFAULT '',
+  "edi_rcvisa" varchar(15)  DEFAULT '',
+  "edi_rcvq" varchar(2)  DEFAULT '',
+  "edi_rcvgs" varchar(15)  DEFAULT '',
+  "edi_eledelim" integer  DEFAULT 0,
+  "edi_segdelim" integer  DEFAULT 0,
+  "edi_subdelim" integer  DEFAULT 0,
+  "edi_fileprefix" varchar(30)  DEFAULT '',
+  "edi_filesuffix" varchar(30)  DEFAULT '',
+  "edi_filepath" varchar(100)  DEFAULT '',
+  "edi_version" varchar(10)  DEFAULT '',
+  "edi_supcode" varchar(30)  DEFAULT '',
+  "edi_doctypeout" varchar(15)  DEFAULT '',
+  "edi_filetypeout" varchar(15)  DEFAULT '',
+  "edi_ifs" varchar(50)  DEFAULT '',
+  "edi_ofs" varchar(50)  DEFAULT '',
+  "edi_fa_required" smallint  DEFAULT 0,
+  "edi_envelopeall" smallint  DEFAULT 0,
+  "edi_una" smallint  DEFAULT 0,
+  "edi_ung" smallint  DEFAULT 0,
+  "edi_site" varchar(10)  DEFAULT '',
+  "edi_mflag" smallint  DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS "cms_det" (
+  "cms_code" varchar(10)  DEFAULT '',
+  "cms_shipto" varchar(10)  DEFAULT '',
+  "cms_name" varchar(50) DEFAULT '',
+  "cms_line1" varchar(50) DEFAULT '',
+  "cms_line2" varchar(50) DEFAULT '',
+  "cms_line3" varchar(50) DEFAULT '',
+  "cms_city" varchar(50) DEFAULT '',
+  "cms_state" varchar(3) DEFAULT '',
+  "cms_zip" varchar(15) DEFAULT '',
+  "cms_country" varchar(3) DEFAULT '',
+  "cms_contact" varchar(50) DEFAULT '',
+  "cms_phone" varchar(15) DEFAULT '',
+  "cms_email" varchar(100) DEFAULT '',
+  "cms_misc" varchar(50) DEFAULT '',
+  "cms_plantcode" varchar(30)  DEFAULT '',
+  "cms_type" varchar(30)  DEFAULT '',
+  "cms_municipality" varchar(70)  DEFAULT '',
+  "cms_county" varchar(70)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "cpr_mstr" (
+  "cpr_cust" varchar(10)  DEFAULT '',
+  "cpr_desc" varchar(50)  DEFAULT '',
+  "cpr_item" varchar(36)  DEFAULT '',
+  "cpr_curr" varchar(3)  DEFAULT '',
+  "cpr_type" varchar(20)  DEFAULT '',
+  "cpr_price" decimal(12,5)  DEFAULT 0.00000,
+  "cpr_volqty" decimal(18,8)  DEFAULT 0,
+  "cpr_volprice" decimal(18,8)  DEFAULT 0.00000,
+  "cpr_userid" varchar(10)  DEFAULT '',
+  "cpr_mod_date" date DEFAULT NULL,
+  "cpr_disc" decimal(18,8)  DEFAULT 0.00000,
+  "cpr_uom" varchar(3)  DEFAULT '',
+  "cpr_expire" date DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS "cup_mstr" (
+  "cup_cust" varchar(10)  DEFAULT '',
+  "cup_item" varchar(36)  DEFAULT '',
+  "cup_citem" varchar(50)  DEFAULT '',
+  "cup_citem2" varchar(50)  DEFAULT '',
+  "cup_upc" varchar(50)  DEFAULT '',
+  "cup_userid" varchar(10)  DEFAULT '',
+  "cup_ts" timestamp  DEFAULT CURRENT_TIMESTAMP,
+  "cup_misc" varchar(50)  DEFAULT '',
+  "cup_sku" varchar(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "cur_mstr" (
+  "cur_id" varchar(3)  DEFAULT '',
+  "cur_desc" varchar(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "exc_mstr" (
+  "exc_base" varchar(3)  DEFAULT '',
+  "exc_foreign" varchar(3)  DEFAULT '',
+  "exc_rate" decimal(18,8)  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "cust_term" (
+  "cut_code" varchar(10)  DEFAULT '',
+  "cut_desc" varchar(100)  DEFAULT '',
+  "cut_days" integer  DEFAULT 0,
+  "cut_discdays" integer  DEFAULT 0,
+  "cut_discpercent" decimal(18,8)  DEFAULT 0,
+  "cut_discstart" integer  DEFAULT 0,
+  "cut_duestart" integer  DEFAULT 0,
+  "cut_syscode" smallint  DEFAULT 0,
+  "cut_mfi" smallint  DEFAULT 0,
+  "cut_mfimonth" smallint  DEFAULT 0,
+  "cut_mfiday" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "dept_mstr" (
+  "dept_id" varchar(10)  DEFAULT '',
+  "dept_desc" varchar(100)  DEFAULT '',
+  "dept_cop_acct" varchar(12)  DEFAULT '',
+  "dept_lbr_acct" varchar(12)  DEFAULT '',
+  "dept_bdn_acct" varchar(12)  DEFAULT '',
+  "dept_lbr_usg_acct" varchar(12)  DEFAULT '',
+  "dept_lbr_rate_acct" varchar(12)  DEFAULT '',
+  "dept_bdn_rate_acct" varchar(12)  DEFAULT '',
+  "dept_bdn_usg_acct" varchar(12)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ecn_ctrl" (
+  "ecnc_email" smallint  DEFAULT 0,
+  "ecnc_varchar" varchar(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ecn_mstr" (
+  "ecn_nbr" integer  DEFAULT 0,
+  "ecn_poc" varchar(30)  DEFAULT '',
+  "ecn_mstrtask" integer  DEFAULT 0,
+  "ecn_status" varchar(30)  DEFAULT '',
+  "ecn_targetdate" date DEFAULT NULL,
+  "ecn_createdate" date DEFAULT NULL,
+  "ecn_closedate" date DEFAULT NULL,
+  "ecn_drawing" varchar(50)  DEFAULT '',
+  "ecn_item" varchar(60)  DEFAULT '',
+  "ecn_rev" varchar(30)  DEFAULT '',
+  "ecn_custrev" varchar(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ecn_task" (
+  "ecnt_nbr" integer  DEFAULT 0,
+  "ecnt_mstrid" integer  DEFAULT 0,
+  "ecnt_seq" integer  DEFAULT 0,
+  "ecnt_owner" varchar(30)  DEFAULT '',
+  "ecnt_task" varchar(300)  DEFAULT '',
+  "ecnt_assigndate" date DEFAULT NULL,
+  "ecnt_closedate" date DEFAULT NULL,
+  "ecnt_status" varchar(30)  DEFAULT '',
+  "ecnt_notes" varchar(1000)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ftp_mstr" (
+  "ftp_id" varchar(200)  DEFAULT '',
+  "ftp_desc" varchar(100)  DEFAULT '',
+  "ftp_indir" varchar(100)  DEFAULT '',
+  "ftp_outdir" varchar(100)  DEFAULT '',
+  "ftp_ip" varchar(30)  DEFAULT '',
+  "ftp_port" varchar(6)  DEFAULT '',
+  "ftp_login" varchar(50)  DEFAULT '',
+  "ftp_passwd" varchar(50)  DEFAULT '',
+  "ftp_commands" varchar(1000)  DEFAULT '',
+  "ftp_delete" smallint  DEFAULT 0,
+  "ftp_passive" smallint  DEFAULT 0,
+  "ftp_binary" smallint  DEFAULT 0,
+  "ftp_timeout" varchar(3)  DEFAULT '',
+  "ftp_enabled" smallint  DEFAULT 0,
+  "ftp_sftp" smallint  DEFAULT 0,
+  "ftp_site" varchar(10)  DEFAULT '',
+  "ftp_email" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "ftp_attr" (
+  "ftpa_id" varchar(200)  DEFAULT '',
+  "ftpa_key" varchar(100)  DEFAULT '',
+  "ftpa_value" varchar(100)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "edi_ctrl" (
+  "edic_indir" varchar(200)  DEFAULT '',
+  "edic_outdir" varchar(200)  DEFAULT '',
+  "edic_scriptdir" varchar(200)  DEFAULT '',
+  "edic_inarch" varchar(200)  DEFAULT '',
+  "edic_outarch" varchar(200)  DEFAULT '',
+  "edic_batch" varchar(200)  DEFAULT '',
+  "edic_structure" varchar(200)  DEFAULT '',
+  "edic_errordir" varchar(200)  DEFAULT '',
+  "edic_mapdir" varchar(200)  DEFAULT '',
+  "edic_archyesno" smallint  DEFAULT 0,
+  "edic_delete" smallint  DEFAULT 0,
+  "edic_tpid" varchar(15)  DEFAULT '',
+  "edic_gsid" varchar(15)  DEFAULT '',
+  "edic_as2id" varchar(50)  DEFAULT '',
+  "edic_as2url" varchar(100)  DEFAULT '',
+  "edic_signkey" varchar(50)  DEFAULT '',
+  "edic_enckey" varchar(50)  DEFAULT '',
+  "edic_varchar" varchar(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "edi_doc" (
+  "edd_id" varchar(30)  DEFAULT '',
+  "edd_desc" varchar(200)  DEFAULT '',
+  "edd_type" varchar(50)  DEFAULT '',
+  "edd_subtype" varchar(50)  DEFAULT '',
+  "edd_segdelim" smallint  DEFAULT 0,
+  "edd_eledelim" smallint  DEFAULT 0,
+  "edd_priority" varchar(3)  DEFAULT '',
+  "edd_landmark" varchar(50)  DEFAULT '',
+  "edd_enabled" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "edi_docdet" (
+  "edid_id" varchar(30)  DEFAULT '',
+  "edid_role" varchar(20)  DEFAULT '',
+  "edid_rectype" varchar(10)  DEFAULT '',
+  "edid_valuetype" varchar(10)  DEFAULT '',
+  "edid_row" smallint  DEFAULT 0,
+  "edid_col" smallint  DEFAULT 0,
+  "edid_length" smallint  DEFAULT 0,
+  "edid_regex" varchar(100)  DEFAULT '',
+  "edid_value" varchar(100)  DEFAULT '',
+  "edid_tag" varchar(100)  DEFAULT '',
+  "edid_xpath" varchar(200)  DEFAULT '',
+  "edid_enabled" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "export_mstr" (
+  "export_docnbr" varchar(30)  DEFAULT '',
+  "export_doctype" varchar(30)  DEFAULT '',
+  "export_edi" smallint  DEFAULT 0,
+  "export_edi_ts" timestamp  DEFAULT CURRENT_TIMESTAMP,
+  "export_edi_userid" varchar(30)  DEFAULT '',
+  "export_print" smallint  DEFAULT 0,
+  "export_print_ts" timestamp  DEFAULT CURRENT_TIMESTAMP,
+  "export_print_userid" varchar(30)  DEFAULT '',
+  "export_email" smallint  DEFAULT 0,
+  "export_email_ts" timestamp  DEFAULT CURRENT_TIMESTAMP,
+  "export_email_userid" varchar(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "jasp_mstr" (
+  "jasp_group" varchar(30)  DEFAULT '',
+  "jasp_desc" varchar(200)  DEFAULT '',
+  "jasp_func" varchar(200)  DEFAULT '',
+  "jasp_sequence" smallint  DEFAULT 0,
+  "jasp_format" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "change_log" (
+  "chg_id" serial PRIMARY KEY,
+  "chg_key" varchar(30)  DEFAULT '',
+  "chg_table" varchar(30)  DEFAULT '',
+  "chg_class" varchar(30)  DEFAULT '',
+  "chg_userid" varchar(8)  DEFAULT '',
+  "chg_desc" varchar(100)  DEFAULT '',
+  "chg_ts" timestamp  DEFAULT CURRENT_TIMESTAMP,
+  "chg_type" varchar(30)  DEFAULT '',
+  "chg_ref" varchar(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "cron_mstr" (
+  "cron_jobid" varchar(30)  DEFAULT '',
+  "cron_desc" varchar(200)  DEFAULT '',
+  "cron_group" varchar(30)  DEFAULT '',
+  "cron_prog" varchar(30)  DEFAULT '',
+  "cron_param" varchar(200)  DEFAULT '',
+  "cron_priority" smallint  DEFAULT 0,
+  "cron_expression" varchar(30)  DEFAULT '',
+  "cron_enabled" smallint  DEFAULT 0,
+  "cron_modflag" smallint  DEFAULT 0,
+  "cron_lastrun" varchar(30)  DEFAULT '',
+  "cron_lastmod" varchar(30)  DEFAULT '',
+  "cron_userid" varchar(30)  DEFAULT '',
+  "cron_site" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "cron_log" (
+  "crl_id" serial PRIMARY KEY,
+  "crl_jobid" varchar(30)  DEFAULT '',
+  "crl_sys" varchar(30)  DEFAULT '',
+  "crl_severity" varchar(8)  DEFAULT '',
+  "crl_desc" varchar(200)  DEFAULT '',
+  "crl_ts" timestamp  DEFAULT CURRENT_TIMESTAMP,
+  "crl_ref" varchar(30)  DEFAULT '',
+  "crl_status" varchar(10)  DEFAULT '',
+  "crl_site" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "edi_file" (
+  "edf_id" serial PRIMARY KEY,
+  "edf_comkey" integer  DEFAULT 0,
+  "edf_ts" timestamp  DEFAULT CURRENT_TIMESTAMP,
+  "edf_file" varchar(100)  DEFAULT '',
+  "edf_batch" varchar(60)  DEFAULT '',
+  "edf_dir" varchar(100)  DEFAULT '',
+  "edf_partner" varchar(15)  DEFAULT '',
+  "edf_filetype" varchar(15)  DEFAULT '',
+  "edf_doctype" varchar(15)  DEFAULT '',
+  "edf_status" varchar(15)  DEFAULT '',
+  "edf_site" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "as2_log" (
+  "as2l_logid" serial PRIMARY KEY,
+  "as2l_parent" integer  DEFAULT 0,
+  "as2l_id" varchar(30)  DEFAULT '',
+  "as2l_dir" varchar(3)  DEFAULT '',
+  "as2l_status" varchar(10)  DEFAULT '',
+  "as2l_messg" varchar(200)  DEFAULT '',
+  "as2l_datetime" varchar(17)  DEFAULT '',
+  "as2l_mdn" varchar(100)  DEFAULT '',
+  "as2l_site" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "api_log" (
+  "apil_logid" serial PRIMARY KEY,
+  "apil_comkey" integer  DEFAULT 0,
+  "apil_idxnbr" varchar(9)  DEFAULT '',
+  "apil_id" varchar(30)  DEFAULT '',
+  "apil_method" varchar(50)  DEFAULT '',
+  "apil_status" varchar(10)  DEFAULT '',
+  "apil_error" varchar(200)  DEFAULT '',
+  "apil_ts" timestamp  DEFAULT CURRENT_TIMESTAMP,
+  "apil_file" varchar(100)  DEFAULT '',
+  "apil_mdn" varchar(100)  DEFAULT '',
+  "apil_site" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ftp_log" (
+  "ftpl_id" serial PRIMARY KEY,
+  "ftpl_clientid" varchar(30)  DEFAULT '',
+  "ftpl_batch" varchar(30)  DEFAULT '',
+  "ftpl_status" varchar(8)  DEFAULT '',
+  "ftpl_messg" varchar(500)  DEFAULT '',
+  "ftpl_type" varchar(30)  DEFAULT '',
+  "ftpl_ts" timestamp  DEFAULT CURRENT_TIMESTAMP,
+  "ftpl_site" varchar(10)  DEFAULT '',
+  "ftpl_mflag" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "edi_log" (
+  "elg_id" serial PRIMARY KEY,
+  "elg_comkey" integer  DEFAULT 0,
+  "elg_idxnbr" varchar(9)  DEFAULT '',
+  "elg_init" smallint  DEFAULT 0,
+  "elg_severity" varchar(8)  DEFAULT '',
+  "elg_desc" varchar(500)  DEFAULT '',
+  "elg_ts" timestamp  DEFAULT CURRENT_TIMESTAMP,
+  "elg_isa" varchar(15)  DEFAULT '',
+  "elg_doc" varchar(15)  DEFAULT '',
+  "elg_ctrlnum" varchar(9)  DEFAULT '',
+  "elg_gsctrlnum" varchar(9)  DEFAULT '',
+  "elg_stctrlnum" varchar(9)  DEFAULT '',
+  "elg_ref" varchar(30)  DEFAULT '',
+  "elg_filetype" varchar(15)  DEFAULT '',
+  "elg_file" varchar(100)  DEFAULT '',
+  "elg_batch" varchar(60)  DEFAULT '',
+  "elg_order" varchar(30)  DEFAULT '',
+  "elg_map" varchar(50)  DEFAULT '',
+  "elg_ackfile" varchar(60)  DEFAULT '',
+  "elg_ack" smallint  DEFAULT 0,
+  "elg_site" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "edi_idx" (
+  "edx_id" serial PRIMARY KEY,
+  "edx_comkey" integer  DEFAULT 0,
+  "edx_ts" timestamp  DEFAULT CURRENT_TIMESTAMP,
+  "edx_sender" varchar(15)  DEFAULT '',
+  "edx_receiver" varchar(15)  DEFAULT '',
+  "edx_infiletype" varchar(15)  DEFAULT '',
+  "edx_indoctype" varchar(15)  DEFAULT '',
+  "edx_inbatch" varchar(60)  DEFAULT '',
+  "edx_outfiletype" varchar(15)  DEFAULT '',
+  "edx_outdoctype" varchar(15)  DEFAULT '',
+  "edx_outbatch" varchar(60)  DEFAULT '',
+  "edx_ctrlnum" varchar(9)  DEFAULT '',
+  "edx_gsctrlnum" varchar(9)  DEFAULT '',
+  "edx_stctrlnum" varchar(9)  DEFAULT '',
+  "edx_isastart" integer  DEFAULT 0,
+  "edx_isaend" integer  DEFAULT 0,
+  "edx_docstart" integer  DEFAULT 0,
+  "edx_docend" integer  DEFAULT 0,
+  "edx_outisastart" integer  DEFAULT 0,
+  "edx_outisaend" integer  DEFAULT 0,
+  "edx_outdocstart" integer  DEFAULT 0,
+  "edx_outdocend" integer  DEFAULT 0,
+  "edx_ref" varchar(30)  DEFAULT '',
+  "edx_indir" varchar(100)  DEFAULT '',
+  "edx_infile" varchar(100)  DEFAULT '',
+  "edx_outdir" varchar(100)  DEFAULT '',
+  "edx_outfile" varchar(60)  DEFAULT '',
+  "edx_ackfile" varchar(60)  DEFAULT '',
+  "edx_ack" smallint  DEFAULT 0,
+  "edx_segdelim" integer  DEFAULT 0,
+  "edx_elmdelim" integer  DEFAULT 0,
+  "edx_subdelim" integer  DEFAULT 0,
+  "edx_outsegdelim" integer  DEFAULT 0,
+  "edx_outelmdelim" integer  DEFAULT 0,
+  "edx_outsubdelim" integer  DEFAULT 0,
+  "edx_status" varchar(10)  DEFAULT '',
+  "edx_site" varchar(10)  DEFAULT '',
+  "edx_mflag" smallint  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "edi_stds" (
+  "eds_doc" varchar(15)  DEFAULT '',
+  "eds_gs" varchar(15)  DEFAULT '',
+  "eds_type" varchar(15)  DEFAULT '',
+  "eds_bsdoc" varchar(15)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "edi_xref" (
+  "exr_bsgs" varchar(15)  DEFAULT '',
+  "exr_tpgs" varchar(15)  DEFAULT '',
+  "exr_tpaddr" varchar(30)  DEFAULT '',
+  "exr_bsaddr" varchar(30)  DEFAULT '',
+  "exr_type" varchar(15)  DEFAULT '',
+  "exr_site" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "edi_attr" (
+  "exa_sndid" varchar(15)  DEFAULT '',
+  "exa_rcvid" varchar(15)  DEFAULT '',
+  "exa_doc" varchar(10)  DEFAULT '',
+  "exa_dir" smallint  DEFAULT 0,
+  "exa_key" varchar(50)  DEFAULT '',
+  "exa_value" varchar(50)  DEFAULT '',
+  "exa_site" varchar(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "eeo_det" (
+  "eeod_id" integer  DEFAULT 0,
+  "eeod_type" varchar(30)  DEFAULT '',
+  "eeod_value" varchar(200)  DEFAULT '',
+  "eeod_min" integer  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "eeo_mstr" (
+  "eeo_id" integer  DEFAULT 0,
+  "eeo_date" date DEFAULT NULL,
+  "eeo_cell" varchar(30)  DEFAULT '',
+  "eeo_shift" varchar(1)  DEFAULT '',
+  "eeo_hour" varchar(2)  DEFAULT '',
+  "eeo_qty_prod" decimal(18,8)  DEFAULT 0,
+  "eeo_qty_scrap" decimal(18,8)  DEFAULT 0,
+  "eeo_operator" varchar(30)  DEFAULT '',
+  "eeo_create_date" date DEFAULT NULL
+);
+CREATE TABLE IF NOT EXISTS "emp_mstr" (
+  "emp_nbr" INTEGER  DEFAULT 0,
+  "emp_site" VARCHAR(10)  DEFAULT '',
+  "emp_lname" VARCHAR(30)  DEFAULT '',
+  "emp_fname" VARCHAR(30)  DEFAULT '',
+  "emp_mname" VARCHAR(30)  DEFAULT '',
+  "emp_dept" VARCHAR(8)  DEFAULT '',
+  "emp_status" VARCHAR(8)  DEFAULT '',
+  "emp_startdate" DATE DEFAULT NULL,
+  "emp_termdate" DATE DEFAULT NULL,
+  "emp_shift" VARCHAR(1)  DEFAULT '',
+  "emp_type" VARCHAR(30)  DEFAULT '',
+  "emp_gender" VARCHAR(1)  DEFAULT '',
+  "emp_jobtitle" VARCHAR(30)  DEFAULT '',
+  "emp_ssn" VARCHAR(30)  DEFAULT '',
+  "emp_rate" NUMERIC(14,2)  DEFAULT 0,
+  "emp_efla_days" NUMERIC(14,2)  DEFAULT 0,
+  "emp_vac_days" NUMERIC(14,2)  DEFAULT 0,
+  "emp_vac_taken" NUMERIC(14,2)  DEFAULT 0,
+  "emp_addrline1" VARCHAR(50)  DEFAULT '',
+  "emp_addrline2" VARCHAR(50)  DEFAULT '',
+  "emp_city" VARCHAR(50)  DEFAULT '',
+  "emp_state" VARCHAR(3)  DEFAULT '',
+  "emp_country" VARCHAR(3)  DEFAULT '',
+  "emp_phone" VARCHAR(30)  DEFAULT '',
+  "emp_emer_contact" VARCHAR(30)  DEFAULT '',
+  "emp_emer_phone" VARCHAR(30)  DEFAULT '',
+  "emp_dob" DATE DEFAULT NULL,
+  "emp_zip" VARCHAR(15)  DEFAULT '',
+  "emp_clockin" INTEGER  DEFAULT 0,
+  "emp_clockid" INTEGER  DEFAULT 0,
+  "emp_supervisor" VARCHAR(30)  DEFAULT '',
+  "emp_autoclock" BOOLEAN  DEFAULT FALSE,
+  "emp_active" BOOLEAN  DEFAULT FALSE,
+  "emp_profile" VARCHAR(20)  DEFAULT '',
+  "emp_routing" VARCHAR(9)  DEFAULT '',
+  "emp_acct" VARCHAR(12)  DEFAULT '',
+  "emp_payfrequency" VARCHAR(20)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "emp_calendar" (
+  "empc_nbr" INTEGER ,
+  "empc_year" INTEGER  DEFAULT 0,
+  "empc_type" VARCHAR(50)  DEFAULT '',
+  "empc_date" DATE DEFAULT NULL,
+  "empc_notes" VARCHAR(200)  DEFAULT '',
+  "empc_varchar" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "emp_exception" (
+  "empx_nbr" INTEGER ,
+  "empx_desc" VARCHAR(20)  DEFAULT '',
+  "empx_type" VARCHAR(20)  DEFAULT '',
+  "empx_acct" VARCHAR(12)  DEFAULT '',
+  "empx_cc" VARCHAR(4)  DEFAULT '',
+  "empx_amttype" VARCHAR(20)  DEFAULT '',
+  "empx_amt" NUMERIC(14,2)  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "emp_train" (
+  "empid" INTEGER  DEFAULT 0,
+  "coursenum" VARCHAR(20)  DEFAULT '',
+  "instructor" VARCHAR(30)  DEFAULT '',
+  "startdate" DATE DEFAULT NULL,
+  "enddate" DATE DEFAULT NULL,
+  "location" VARCHAR(30)  DEFAULT '',
+  "title" VARCHAR(100)  DEFAULT '',
+  "hours" NUMERIC(14,2)  DEFAULT 0,
+  "comments" VARCHAR(500)  DEFAULT '',
+  "emptrid" SERIAL PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS "fct_cal" (
+  "fctc_year" VARCHAR(4)  DEFAULT '',
+  "fctc_start" DATE DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS "fct_mstr" (
+  "fct_item" VARCHAR(36)  DEFAULT '',
+  "fct_site" VARCHAR(10)  DEFAULT '',
+  "fct_year" VARCHAR(4)  DEFAULT '',
+  "fct_wkqty1" INTEGER  DEFAULT 0,
+  "fct_wkqty2" INTEGER  DEFAULT 0,
+  "fct_wkqty3" INTEGER  DEFAULT 0,
+  "fct_wkqty4" INTEGER  DEFAULT 0,
+  "fct_wkqty5" INTEGER  DEFAULT 0,
+  "fct_wkqty6" INTEGER  DEFAULT 0,
+  "fct_wkqty7" INTEGER  DEFAULT 0,
+  "fct_wkqty8" INTEGER  DEFAULT 0,
+  "fct_wkqty9" INTEGER  DEFAULT 0,
+  "fct_wkqty10" INTEGER  DEFAULT 0,
+  "fct_wkqty11" INTEGER  DEFAULT 0,
+  "fct_wkqty12" INTEGER  DEFAULT 0,
+  "fct_wkqty13" INTEGER  DEFAULT 0,
+  "fct_wkqty14" INTEGER  DEFAULT 0,
+  "fct_wkqty15" INTEGER  DEFAULT 0,
+  "fct_wkqty16" INTEGER  DEFAULT 0,
+  "fct_wkqty17" INTEGER  DEFAULT 0,
+  "fct_wkqty18" INTEGER  DEFAULT 0,
+  "fct_wkqty19" INTEGER  DEFAULT 0,
+  "fct_wkqty20" INTEGER  DEFAULT 0,
+  "fct_wkqty21" INTEGER  DEFAULT 0,
+  "fct_wkqty22" INTEGER  DEFAULT 0,
+  "fct_wkqty23" INTEGER  DEFAULT 0,
+  "fct_wkqty24" INTEGER  DEFAULT 0,
+  "fct_wkqty25" INTEGER  DEFAULT 0,
+  "fct_wkqty26" INTEGER  DEFAULT 0,
+  "fct_wkqty27" INTEGER  DEFAULT 0,
+  "fct_wkqty28" INTEGER  DEFAULT 0,
+  "fct_wkqty29" INTEGER  DEFAULT 0,
+  "fct_wkqty30" INTEGER  DEFAULT 0,
+  "fct_wkqty31" INTEGER  DEFAULT 0,
+  "fct_wkqty32" INTEGER  DEFAULT 0,
+  "fct_wkqty33" INTEGER  DEFAULT 0,
+  "fct_wkqty34" INTEGER  DEFAULT 0,
+  "fct_wkqty35" INTEGER  DEFAULT 0,
+  "fct_wkqty36" INTEGER  DEFAULT 0,
+  "fct_wkqty37" INTEGER  DEFAULT 0,
+  "fct_wkqty38" INTEGER  DEFAULT 0,
+  "fct_wkqty39" INTEGER  DEFAULT 0,
+  "fct_wkqty40" INTEGER  DEFAULT 0,
+  "fct_wkqty41" INTEGER  DEFAULT 0,
+  "fct_wkqty42" INTEGER  DEFAULT 0,
+  "fct_wkqty43" INTEGER  DEFAULT 0,
+  "fct_wkqty44" INTEGER  DEFAULT 0,
+  "fct_wkqty45" INTEGER  DEFAULT 0,
+  "fct_wkqty46" INTEGER  DEFAULT 0,
+  "fct_wkqty47" INTEGER  DEFAULT 0,
+  "fct_wkqty48" INTEGER  DEFAULT 0,
+  "fct_wkqty49" INTEGER  DEFAULT 0,
+  "fct_wkqty50" INTEGER  DEFAULT 0,
+  "fct_wkqty51" INTEGER  DEFAULT 0,
+  "fct_wkqty52" INTEGER  DEFAULT 0,
+  "fct_crt_userid" VARCHAR(30)  DEFAULT '',
+  "fct_chg_userid" VARCHAR(30)  DEFAULT '',
+  "fct_crt_date" DATE DEFAULT NULL,
+  "fct_chg_date" DATE DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS "car_mstr" (
+  "car_id" VARCHAR(20)  DEFAULT '',
+  "car_desc" VARCHAR(50)  DEFAULT '',
+  "car_apply" BOOLEAN  DEFAULT FALSE,
+  "car_scac" VARCHAR(10)  DEFAULT '',
+  "car_name" VARCHAR(50)  DEFAULT '',
+  "car_line1" VARCHAR(50)  DEFAULT '',
+  "car_line2" VARCHAR(50)  DEFAULT '',
+  "car_city" VARCHAR(50)  DEFAULT '',
+  "car_state" VARCHAR(50)  DEFAULT '',
+  "car_zip" VARCHAR(50)  DEFAULT '',
+  "car_country" VARCHAR(3)  DEFAULT '',
+  "car_phone" VARCHAR(15)  DEFAULT '',
+  "car_email" VARCHAR(100)  DEFAULT '',
+  "car_type" VARCHAR(10)  DEFAULT '',
+  "car_acct" VARCHAR(12)  DEFAULT '',
+  "car_usdot" VARCHAR(20)  DEFAULT '',
+  "car_mc" VARCHAR(20)  DEFAULT '',
+  "car_ein" VARCHAR(20)  DEFAULT '',
+  "car_minmiles" INTEGER  DEFAULT 0,
+  "car_maxmiles" INTEGER  DEFAULT 0,
+  "car_maxdh" INTEGER  DEFAULT 0,
+  "car_milerate" NUMERIC(12,5)  DEFAULT 0,
+  "car_tractors" INTEGER  DEFAULT 0,
+  "car_trailers" INTEGER  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "car_meta" (
+  "carm_id" VARCHAR(30)  DEFAULT '',
+  "carm_type" VARCHAR(80)  DEFAULT '',
+  "carm_key" VARCHAR(80)  DEFAULT '',
+  "carm_value" VARCHAR(80)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "gl_cal" (
+  "glc_year" INTEGER  DEFAULT 0,
+  "glc_per" INTEGER  DEFAULT 0,
+  "glc_start" DATE DEFAULT NULL,
+  "glc_end" DATE DEFAULT NULL,
+  "glc_status" VARCHAR(6)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "gl_ctrl" (
+  "gl_bs_from" VARCHAR(10)  DEFAULT '',
+  "gl_bs_to" VARCHAR(10)  DEFAULT '',
+  "gl_is_from" VARCHAR(10)  DEFAULT '',
+  "gl_is_to" VARCHAR(10)  DEFAULT '',
+  "gl_earnings" VARCHAR(10)  DEFAULT '',
+  "gl_foreignreal" VARCHAR(10)  DEFAULT '',
+  "gl_autopost" BOOLEAN  DEFAULT FALSE,
+  "gl_varchar" VARCHAR(50)  DEFAULT '',
+  "gl_currmtl" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "gl_hist" (
+  "glh_id" SERIAL PRIMARY KEY,
+  "glh_ref" VARCHAR(20)  DEFAULT '',
+  "glh_effdate" DATE DEFAULT NULL,
+  "glh_entdate" DATE DEFAULT NULL,
+  "glh_ts" TIMESTAMP  DEFAULT CURRENT_TIMESTAMP,
+  "glh_acct" VARCHAR(12)  DEFAULT '',
+  "glh_cc" VARCHAR(4)  DEFAULT '',
+  "glh_amt" NUMERIC(14,2)  DEFAULT 0.00,
+  "glh_base_amt" NUMERIC(14,2)  DEFAULT 0.00,
+  "glh_site" VARCHAR(10)  DEFAULT '',
+  "glh_doc" VARCHAR(20)  DEFAULT '',
+  "glh_line" INTEGER  DEFAULT 0,
+  "glh_type" VARCHAR(10)  DEFAULT '',
+  "glh_curr" VARCHAR(3)  DEFAULT '',
+  "glh_base_curr" VARCHAR(3)  DEFAULT '',
+  "glh_desc" VARCHAR(30)  DEFAULT '',
+  "glh_userid" VARCHAR(8)  DEFAULT '',
+  "glh_recon" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE INDEX IF NOT EXISTS "idx_gl_hist_acctcc" ON "gl_hist" ("glh_acct", "glh_cc");
+CREATE INDEX IF NOT EXISTS "idx_gl_hist_acctdate" ON "gl_hist" ("glh_acct", "glh_effdate");
+
+CREATE TABLE IF NOT EXISTS "gl_tran" (
+  "glt_id" SERIAL PRIMARY KEY,
+  "glt_ref" VARCHAR(20)  DEFAULT '',
+  "glt_effdate" DATE DEFAULT NULL,
+  "glt_entdate" DATE DEFAULT NULL,
+  "glt_ts" TIMESTAMP  DEFAULT CURRENT_TIMESTAMP,
+  "glt_acct" VARCHAR(12)  DEFAULT '',
+  "glt_cc" VARCHAR(4)  DEFAULT '',
+  "glt_amt" NUMERIC(14,2)  DEFAULT 0.00,
+  "glt_base_amt" NUMERIC(14,2)  DEFAULT 0.00,
+  "glt_site" VARCHAR(10)  DEFAULT '',
+  "glt_doc" VARCHAR(20)  DEFAULT '',
+  "glt_line" INTEGER  DEFAULT 0,
+  "glt_type" VARCHAR(10)  DEFAULT '',
+  "glt_curr" VARCHAR(3)  DEFAULT '',
+  "glt_base_curr" VARCHAR(3)  DEFAULT '',
+  "glt_desc" VARCHAR(30)  DEFAULT '',
+  "glt_userid" VARCHAR(8)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "glic_accts" (
+  "glicd_profile" VARCHAR(100)  DEFAULT '',
+  "glicd_name" VARCHAR(100)  DEFAULT '',
+  "glicd_acct" VARCHAR(12)  DEFAULT '',
+  "glicd_seq" INTEGER  DEFAULT 0,
+  "glicd_type" VARCHAR(10)  DEFAULT '0'
+);
+
+CREATE TABLE IF NOT EXISTS "glic_def" (
+  "glic_profile" VARCHAR(100)  DEFAULT '',
+  "glic_name" VARCHAR(100)  DEFAULT '',
+  "glic_desc" VARCHAR(300)  DEFAULT '',
+  "glic_seq" INTEGER  DEFAULT 0,
+  "glic_type" VARCHAR(10)  DEFAULT '',
+  "glic_start" VARCHAR(10)  DEFAULT '',
+  "glic_end" VARCHAR(10)  DEFAULT '',
+  "glic_summarize" BOOLEAN  DEFAULT FALSE,
+  "glic_flipsign" BOOLEAN  DEFAULT FALSE,
+  "glic_enabled" BOOLEAN  DEFAULT FALSE,
+  "glic_suppzerodet" BOOLEAN  DEFAULT FALSE,
+  "glic_suppzerosum" BOOLEAN  DEFAULT FALSE,
+  "glic_passive" BOOLEAN  DEFAULT FALSE,
+  "glic_begbal" BOOLEAN  DEFAULT FALSE,
+  "glic_activity" BOOLEAN  DEFAULT TRUE,
+  "glic_endbal" BOOLEAN  DEFAULT FALSE,
+  "glic_expression" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "glic_meta" (
+  "glicm_id" VARCHAR(30)  DEFAULT '',
+  "glicm_type" VARCHAR(80)  DEFAULT '',
+  "glicm_key" VARCHAR(80)  DEFAULT '',
+  "glicm_value" VARCHAR(2000)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "in_mstr" (
+  "in_item" VARCHAR(36) ,
+  "in_qoh" NUMERIC(18,8)  DEFAULT 0.00000,
+  "in_date" DATE DEFAULT NULL,
+  "in_loc" VARCHAR(30)  DEFAULT '',
+  "in_wh" VARCHAR(10)  DEFAULT '',
+  "in_site" VARCHAR(10)  DEFAULT '',
+  "in_serial" VARCHAR(20)  DEFAULT '',
+  "in_expire" DATE DEFAULT NULL,
+  "in_userid" VARCHAR(8)  DEFAULT '',
+  "in_prog" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "inv_ctrl" (
+  "planmultiscan" BOOLEAN  DEFAULT FALSE,
+  "demdtoplan" BOOLEAN  DEFAULT FALSE,
+  "printsubticket" BOOLEAN  DEFAULT FALSE,
+  "autoitem" BOOLEAN  DEFAULT FALSE,
+  "serialize" BOOLEAN  DEFAULT FALSE,
+  "inv_varchar" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "item_cost" (
+  "itc_item" VARCHAR(36)  DEFAULT '',
+  "itc_site" VARCHAR(10)  DEFAULT '',
+  "itc_set" VARCHAR(20)  DEFAULT '',
+  "itc_total" NUMERIC(18,8)  DEFAULT 0.00000,
+  "itc_mtl_top" NUMERIC(18,8)  DEFAULT 0.00000,
+  "itc_lbr_top" NUMERIC(18,8)  DEFAULT 0.00000,
+  "itc_bdn_top" NUMERIC(18,8)  DEFAULT 0.00000,
+  "itc_ovh_top" NUMERIC(18,8)  DEFAULT 0.00000,
+  "itc_out_top" NUMERIC(18,8)  DEFAULT 0.00000,
+  "itc_mtl_low" NUMERIC(18,8)  DEFAULT 0.00000,
+  "itc_lbr_low" NUMERIC(18,8)  DEFAULT 0.00000,
+  "itc_bdn_low" NUMERIC(18,8)  DEFAULT 0.00000,
+  "itc_ovh_low" NUMERIC(18,8)  DEFAULT 0.00000,
+  "itc_out_low" NUMERIC(18,8)  DEFAULT 0.00000,
+  "itc_bom" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "item_image" (
+  "iti_item" VARCHAR(36) ,
+  "iti_site" VARCHAR(10)  DEFAULT '',
+  "iti_order" INTEGER  DEFAULT 0,
+  "iti_default" BOOLEAN  DEFAULT FALSE,
+  "iti_file" VARCHAR(200)  DEFAULT '',
+  "iti_dir" VARCHAR(120)  DEFAULT '',
+  "iti_path" VARCHAR(120)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "item_mstr" (
+  "it_item" VARCHAR(36)  PRIMARY KEY DEFAULT '',
+  "it_desc" VARCHAR(100)  DEFAULT '',
+  "it_uom" VARCHAR(10)  DEFAULT '',
+  "it_prodline" VARCHAR(4)  DEFAULT '',
+  "it_type" VARCHAR(20)  DEFAULT '',
+  "it_status" VARCHAR(20)  DEFAULT '',
+  "it_group" VARCHAR(30)  DEFAULT '',
+  "it_drawing" VARCHAR(30)  DEFAULT '',
+  "it_rev" VARCHAR(30)  DEFAULT '',
+  "it_site" VARCHAR(10)  DEFAULT '',
+  "it_loc" VARCHAR(20)  DEFAULT '',
+  "it_wh" VARCHAR(10)  DEFAULT '',
+  "it_ship_wt" NUMERIC(10,4)  DEFAULT 0.0000,
+  "it_buyer" VARCHAR(30)  DEFAULT '',
+  "it_vendor" VARCHAR(30)  DEFAULT '',
+  "it_code" VARCHAR(10)  DEFAULT '',
+  "it_wf" VARCHAR(30)  DEFAULT '',
+  "it_sell_price" NUMERIC(18,8)  DEFAULT 0.00000,
+  "it_lotsize" INTEGER  DEFAULT 0,
+  "it_comments" VARCHAR(500)  DEFAULT '',
+  "it_level" INTEGER DEFAULT 0,
+  "it_cust" VARCHAR(10) DEFAULT '',
+  "it_custrev" VARCHAR(30)  DEFAULT '',
+  "it_net_wt" NUMERIC(10,4)  DEFAULT 0.0000,
+  "it_mrp" BOOLEAN  DEFAULT FALSE,
+  "it_plan" BOOLEAN  DEFAULT FALSE,
+  "it_leadtime" INTEGER  DEFAULT 0,
+  "it_safestock" INTEGER  DEFAULT 0,
+  "it_minordqty" INTEGER  DEFAULT 0,
+  "it_pur_price" NUMERIC(18,8)  DEFAULT 0.00000,
+  "it_ovh_cost" NUMERIC(18,8)  DEFAULT 0.00000,
+  "it_out_cost" NUMERIC(18,8)  DEFAULT 0.00000,
+  "it_mtl_cost" NUMERIC(18,8)  DEFAULT 0.00000,
+  "it_sched" BOOLEAN  DEFAULT FALSE,
+  "it_disc_pct" NUMERIC(10,2)  DEFAULT 0.00,
+  "it_taxcode" VARCHAR(10)  DEFAULT '',
+  "it_createdate" DATE DEFAULT NULL,
+  "it_cont" VARCHAR(30)  DEFAULT '',
+  "it_contqty" INTEGER  DEFAULT 0,
+  "it_expire" DATE DEFAULT NULL,
+  "it_expiredays" INTEGER  DEFAULT 0,
+  "it_phantom" BOOLEAN  DEFAULT FALSE,
+  "it_label" VARCHAR(30)  DEFAULT '',
+  "it_servicetype" VARCHAR(60)  DEFAULT '',
+  "it_char1" VARCHAR(100)  DEFAULT '',
+  "it_char2" VARCHAR(100)  DEFAULT '',
+  "it_char3" VARCHAR(100)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "itemr_cost" (
+  "itr_item" VARCHAR(36) ,
+  "itr_site" VARCHAR(10)  DEFAULT '',
+  "itr_set" VARCHAR(20)  DEFAULT '',
+  "itr_routing" VARCHAR(20)  DEFAULT '',
+  "itr_op" VARCHAR(4)  DEFAULT '0',
+  "itr_total" NUMERIC(18,8)  DEFAULT 0,
+  "itr_mtl_top" NUMERIC(18,8)  DEFAULT 0,
+  "itr_lbr_top" NUMERIC(18,8)  DEFAULT 0,
+  "itr_bdn_top" NUMERIC(18,8)  DEFAULT 0,
+  "itr_ovh_top" NUMERIC(18,8)  DEFAULT 0,
+  "itr_out_top" NUMERIC(18,8)  DEFAULT 0,
+  "itr_mtl_low" NUMERIC(18,8)  DEFAULT 0,
+  "itr_lbr_low" NUMERIC(18,8)  DEFAULT 0,
+  "itr_bdn_low" NUMERIC(18,8)  DEFAULT 0,
+  "itr_ovh_low" NUMERIC(18,8)  DEFAULT 0,
+  "itr_out_low" NUMERIC(18,8)  DEFAULT 0,
+  "itr_date" DATE DEFAULT NULL,
+  "itr_userid" VARCHAR(20)  DEFAULT '',
+  "itr_bom" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "label_mstr" (
+  "lbl_id" INTEGER  DEFAULT 0,
+  "lbl_item" VARCHAR(36)  DEFAULT '',
+  "lbl_custitem" VARCHAR(50)  DEFAULT '',
+  "lbl_id_str" VARCHAR(30)  DEFAULT '',
+  "lbl_conttype" VARCHAR(30)  DEFAULT '',
+  "lbl_name" VARCHAR(40)  DEFAULT '',
+  "lbl_qty" NUMERIC(18,8)  DEFAULT 0,
+  "lbl_po" VARCHAR(30)  DEFAULT '',
+  "lbl_billto" VARCHAR(30)  DEFAULT '',
+  "lbl_order" VARCHAR(30)  DEFAULT '',
+  "lbl_line" INTEGER  DEFAULT 0,
+  "lbl_ref" VARCHAR(30)  DEFAULT '',
+  "lbl_lot" VARCHAR(30)  DEFAULT '',
+  "lbl_parent" INTEGER  DEFAULT 0,
+  "lbl_parent_str" VARCHAR(30)  DEFAULT '',
+  "lbl_addrcode" VARCHAR(30)  DEFAULT '',
+  "lbl_addrname" VARCHAR(50)  DEFAULT '',
+  "lbl_addr1" VARCHAR(50)  DEFAULT '',
+  "lbl_addr2" VARCHAR(50)  DEFAULT '',
+  "lbl_addrcity" VARCHAR(50)  DEFAULT '',
+  "lbl_addrstate" VARCHAR(3)  DEFAULT '',
+  "lbl_addrzip" VARCHAR(15)  DEFAULT '',
+  "lbl_addrcountry" VARCHAR(3)  DEFAULT '',
+  "lbl_crt_date" DATE DEFAULT NULL,
+  "lbl_ship_date" DATE DEFAULT NULL,
+  "lbl_scan" BOOLEAN  DEFAULT FALSE,
+  "lbl_void" BOOLEAN  DEFAULT FALSE,
+  "lbl_post" BOOLEAN  DEFAULT FALSE,
+  "lbl_userid" VARCHAR(30)  DEFAULT '',
+  "lbl_printer" VARCHAR(30)  DEFAULT '',
+  "lbl_prog" VARCHAR(30)  DEFAULT '',
+  "lbl_site" VARCHAR(10)  DEFAULT '',
+  "lbl_loc" VARCHAR(30)  DEFAULT '',
+  "lbl_trantype" VARCHAR(10)  DEFAULT '',
+  "lbl_type" VARCHAR(10)  DEFAULT '',
+  "lbl_shipto" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "label_det" (
+  "lbld_id" INTEGER  DEFAULT 0,
+  "lbld_order" VARCHAR(30)  DEFAULT '',
+  "lbld_line" INTEGER  DEFAULT 0,
+  "lbld_item" VARCHAR(36)  DEFAULT '',
+  "lbld_desc" VARCHAR(80)  DEFAULT '',
+  "lbld_qty" NUMERIC(18,8)  DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS "loc_mstr" (
+  "loc_loc" VARCHAR(10) ,
+  "loc_desc" VARCHAR(50) DEFAULT '',
+  "loc_site" VARCHAR(10) DEFAULT '',
+  "loc_wh" VARCHAR(10) DEFAULT '',
+  "loc_active" BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "wh_mstr" (
+  "wh_id" VARCHAR(10) ,
+  "wh_site" VARCHAR(10) DEFAULT '',
+  "wh_name" VARCHAR(50) DEFAULT '',
+  "wh_addr1" VARCHAR(50) DEFAULT '',
+  "wh_addr2" VARCHAR(50) DEFAULT '',
+  "wh_city" VARCHAR(50) DEFAULT '',
+  "wh_state" VARCHAR(3) DEFAULT '',
+  "wh_zip" VARCHAR(15) DEFAULT '',
+  "wh_country" VARCHAR(3) DEFAULT '',
+  "wh_municipality" VARCHAR(70) DEFAULT '',
+  "wh_county" VARCHAR(70) DEFAULT '',
+  "wh_email" VARCHAR(80) DEFAULT '',
+  "wh_phone" VARCHAR(15) DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "mock_mstr" (
+  "mock_nbr" INTEGER  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "mrp_mstr" (
+  "mrp_item" VARCHAR(36)  DEFAULT '',
+  "mrp_date" DATE DEFAULT NULL,
+  "mrp_qty" NUMERIC(18,8)  DEFAULT 0.00000,
+  "mrp_ref" VARCHAR(30)  DEFAULT '',
+  "mrp_type" VARCHAR(20)  DEFAULT '',
+  "mrp_line" INTEGER  DEFAULT 0,
+  "mrp_site" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ov_devd" (
+  "ovdd_id" SERIAL PRIMARY KEY,
+  "ovdd_parent" INTEGER  DEFAULT 0,
+  "ovdd_note" VARCHAR(300) DEFAULT '',
+  "ovdd_type" VARCHAR(30) DEFAULT '',
+  "ovdd_status" VARCHAR(30) DEFAULT '',
+  "ovdd_user" VARCHAR(30) DEFAULT '',
+  "ovdd_date" TIMESTAMP  DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS "ov_devm" (
+  "ovdm_id" INTEGER  DEFAULT 0,
+  "ovdm_status" VARCHAR(30)  DEFAULT '',
+  "ovdm_title" VARCHAR(200) DEFAULT '',
+  "ovdm_category" VARCHAR(30) DEFAULT '',
+  "ovdm_resolution" VARCHAR(300) DEFAULT '',
+  "ovdm_entry_date" DATE DEFAULT NULL,
+  "ovdm_close_date" DATE DEFAULT NULL,
+  "ovdm_user" VARCHAR(30) DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ov_mstr" (
+  "ov_site" VARCHAR(10)  DEFAULT '',
+  "ov_cc" VARCHAR(10)  DEFAULT '',
+  "ov_wh" VARCHAR(10)  DEFAULT '',
+  "ov_currency" VARCHAR(3)  DEFAULT '',
+  "ov_labelprinter" VARCHAR(20)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "bom_mstr" (
+  "bom_id" VARCHAR(36)  DEFAULT '',
+  "bom_desc" VARCHAR(100)  DEFAULT '',
+  "bom_item" VARCHAR(36)  DEFAULT '',
+  "bom_enabled" BOOLEAN  DEFAULT FALSE,
+  "bom_primary" BOOLEAN  DEFAULT FALSE,
+  "bom_routing" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "pbm_mstr" (
+  "ps_parent" VARCHAR(30)  DEFAULT '',
+  "ps_child" VARCHAR(30)  DEFAULT '',
+  "ps_type" VARCHAR(1)  DEFAULT '',
+  "ps_qty_per" NUMERIC(18,8)  DEFAULT 0,
+  "ps_desc" VARCHAR(30)  DEFAULT '',
+  "ps_op" VARCHAR(4)  DEFAULT '',
+  "ps_sequence" INTEGER  DEFAULT 0,
+  "ps_userid" VARCHAR(8)  DEFAULT '',
+  "ps_misc1" VARCHAR(30)  DEFAULT '',
+  "ps_ref" VARCHAR(30)  DEFAULT '',
+  "ps_bom" VARCHAR(36)  DEFAULT '',
+  "ps_serialized" BOOLEAN  DEFAULT FALSE,
+  "ps_routing" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS "idx_pbm_mstr_parentchild" ON "pbm_mstr" ("ps_parent", "ps_child");
+CREATE INDEX IF NOT EXISTS "idx_pbm_mstr_parentbom" ON "pbm_mstr" ("ps_parent", "ps_bom");
+
+CREATE TABLE IF NOT EXISTS "perm_mstr" (
+  "perm_user" VARCHAR(30)  DEFAULT '',
+  "perm_menu" VARCHAR(60)  DEFAULT '',
+  "perm_readonly" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "permw_mstr" (
+  "permw_user" VARCHAR(30)  DEFAULT '',
+  "permw_menu" VARCHAR(60)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "pl_mstr" (
+  "pl_line" VARCHAR(4)  DEFAULT '',
+  "pl_desc" VARCHAR(50)  DEFAULT '',
+  "pl_inventory" VARCHAR(12)  DEFAULT '',
+  "pl_inv_discr" VARCHAR(12)  DEFAULT '',
+  "pl_scrap" VARCHAR(12)  DEFAULT '',
+  "pl_wip" VARCHAR(12)  DEFAULT '',
+  "pl_wip_var" VARCHAR(12)  DEFAULT '',
+  "pl_inv_change" VARCHAR(12)  DEFAULT '',
+  "pl_sales" VARCHAR(12)  DEFAULT '',
+  "pl_sales_disc" VARCHAR(12)  DEFAULT '',
+  "pl_cogs_mtl" VARCHAR(12)  DEFAULT '',
+  "pl_cogs_lbr" VARCHAR(12)  DEFAULT '',
+  "pl_cogs_bdn" VARCHAR(12)  DEFAULT '',
+  "pl_cogs_ovh" VARCHAR(12)  DEFAULT '',
+  "pl_cogs_out" VARCHAR(12)  DEFAULT '',
+  "pl_purchases" VARCHAR(12)  DEFAULT '',
+  "pl_po_rcpt" VARCHAR(12)  DEFAULT '',
+  "pl_po_ovh" VARCHAR(12)  DEFAULT '',
+  "pl_po_pricevar" VARCHAR(12)  DEFAULT '',
+  "pl_ap_usage" VARCHAR(12)  DEFAULT '',
+  "pl_ap_ratevar" VARCHAR(12)  DEFAULT '',
+  "pl_sales_tax" VARCHAR(12)  DEFAULT '',
+  "pl_mtl_usagevar" VARCHAR(12)  DEFAULT '',
+  "pl_mtl_ratevar" VARCHAR(12)  DEFAULT '',
+  "pl_mix_var" VARCHAR(12)  DEFAULT '',
+  "pl_cop" VARCHAR(12)  DEFAULT '',
+  "pl_out_usagevar" VARCHAR(12)  DEFAULT '',
+  "pl_out_ratevar" VARCHAR(12)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "plan_mstr" (
+  "plan_nbr" INTEGER  DEFAULT 0,
+  "plan_item" VARCHAR(36)  DEFAULT '',
+  "plan_site" VARCHAR(10)  DEFAULT '',
+  "plan_qty_req" NUMERIC(18,8)  DEFAULT 0,
+  "plan_qty_comp" NUMERIC(18,8)  DEFAULT 0,
+  "plan_qty_sched" NUMERIC(18,8)  DEFAULT 0,
+  "plan_date_create" DATE DEFAULT NULL,
+  "plan_date_due" DATE DEFAULT NULL,
+  "plan_date_sched" DATE DEFAULT NULL,
+  "plan_status" BOOLEAN  DEFAULT FALSE,
+  "plan_rmks" VARCHAR(50)  DEFAULT '',
+  "plan_order" VARCHAR(10)  DEFAULT '',
+  "plan_line" INTEGER  DEFAULT 0,
+  "plan_type" VARCHAR(10)  DEFAULT '',
+  "plan_cell" VARCHAR(30)  DEFAULT '',
+  "plan_is_sched" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE INDEX IF NOT EXISTS "idx_plan_mstr_itemsite" ON "plan_mstr" ("plan_item", "plan_site");
+CREATE INDEX IF NOT EXISTS "idx_plan_mstr_itemsiteorder" ON "plan_mstr" ("plan_item", "plan_site", "plan_order");
+
+CREATE TABLE IF NOT EXISTS "pland_mstr" (
+  "pland_id" INTEGER  DEFAULT 0,
+  "pland_parent" INTEGER  DEFAULT 0,
+  "pland_item" VARCHAR(36)  DEFAULT '',
+  "pland_op" VARCHAR(4)  DEFAULT '',
+  "pland_qty" NUMERIC(18,8)  DEFAULT 0,
+  "pland_cell" VARCHAR(30)  DEFAULT '',
+  "pland_date" DATE DEFAULT NULL,
+  "pland_ref" VARCHAR(30)  DEFAULT '',
+  "pland_userid" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS "idx_pland_mstr_parentitemop" ON "pland_mstr" ("pland_parent", "pland_item", "pland_op");
+
+CREATE TABLE IF NOT EXISTS "plan_operation" (
+  "plo_id" SERIAL PRIMARY KEY,
+  "plo_parent" INTEGER  DEFAULT 0,
+  "plo_op" VARCHAR(4)  DEFAULT '',
+  "plo_qty" NUMERIC(18,8)  DEFAULT 0,
+  "plo_qty_comp" NUMERIC(18,8)  DEFAULT 0,
+  "plo_cell" VARCHAR(30)  DEFAULT '',
+  "plo_operator" VARCHAR(30)  DEFAULT '',
+  "plo_operatorname" VARCHAR(100)  DEFAULT '',
+  "plo_date" DATE DEFAULT NULL,
+  "plo_status" VARCHAR(10)  DEFAULT '',
+  "plo_userid" VARCHAR(30)  DEFAULT '',
+  "plo_desc" VARCHAR(100)  DEFAULT '',
+  "plo_notes" VARCHAR(1000)  DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS "idx_plan_operation_parentop" ON "plan_operation" ("plo_parent", "plo_op");
+
+CREATE TABLE IF NOT EXISTS "plan_opdet" (
+  "plod_id" SERIAL PRIMARY KEY,
+  "plod_parent" INTEGER  DEFAULT 0,
+  "plod_op" VARCHAR(4)  DEFAULT '',
+  "plod_type" VARCHAR(20)  DEFAULT '',
+  "plod_item" VARCHAR(36)  DEFAULT '',
+  "plod_itemdesc" VARCHAR(500)  DEFAULT '',
+  "plod_qty" NUMERIC(18,8)  DEFAULT 0,
+  "plod_cost" NUMERIC(18,8)  DEFAULT 0,
+  "plod_operator" VARCHAR(30)  DEFAULT '',
+  "plod_date" DATE DEFAULT NULL,
+  "plod_time" TIME  DEFAULT '00:00:00',
+  "plod_consumable" BOOLEAN  DEFAULT FALSE,
+  "plod_char1" VARCHAR(50)  DEFAULT '',
+  "plod_char2" VARCHAR(50)  DEFAULT '',
+  "plod_char3" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS "idx_plan_opdet_parentop" ON "plan_opdet" ("plod_parent", "plod_op");
+
+CREATE TABLE IF NOT EXISTS "job_clock" (
+  "jobc_id" SERIAL PRIMARY KEY,
+  "jobc_planid" INTEGER  DEFAULT 0,
+  "jobc_op" INTEGER  DEFAULT 0,
+  "jobc_qty" NUMERIC(18,8)  DEFAULT 0,
+  "jobc_empnbr" INTEGER  DEFAULT 0,
+  "jobc_indate" DATE DEFAULT NULL,
+  "jobc_outdate" DATE DEFAULT NULL,
+  "jobc_intime" TIME  DEFAULT '00:00:00',
+  "jobc_outtime" TIME  DEFAULT '00:00:00',
+  "jobc_tothrs" NUMERIC(14,2)  DEFAULT 0,
+  "jobc_code" VARCHAR(2)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "po_ctrl" (
+  "poc_rcpt_acct" VARCHAR(12)  DEFAULT '',
+  "poc_rcpt_cc" VARCHAR(30) DEFAULT '',
+  "poc_venditem" BOOLEAN  DEFAULT FALSE,
+  "poc_rawonly" BOOLEAN  DEFAULT FALSE,
+  "poc_varchar" VARCHAR(50) DEFAULT '',
+  "poc_taxacct" VARCHAR(12) DEFAULT '',
+  "poc_taxcc" VARCHAR(30) DEFAULT '',
+  "poc_freightacct" VARCHAR(12) DEFAULT '',
+  "poc_freightcc" VARCHAR(30) DEFAULT '',
+  "poc_serviceacct" VARCHAR(12) DEFAULT '',
+  "poc_servicecc" VARCHAR(30) DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "po_mstr" (
+  "po_nbr" VARCHAR(8)  DEFAULT '',
+  "po_vend" VARCHAR(10)  DEFAULT '',
+  "po_ord_date" DATE DEFAULT NULL,
+  "po_due_date" DATE DEFAULT NULL,
+  "po_rmks" VARCHAR(200)  DEFAULT '',
+  "po_shipvia" VARCHAR(30)  DEFAULT '',
+  "po_status" VARCHAR(30)  DEFAULT '',
+  "po_userid" VARCHAR(30)  DEFAULT '',
+  "po_type" VARCHAR(30)  DEFAULT '',
+  "po_curr" VARCHAR(3)  DEFAULT '',
+  "po_terms" VARCHAR(30)  DEFAULT '',
+  "po_site" VARCHAR(10)  DEFAULT '',
+  "po_buyer" VARCHAR(30)  DEFAULT '',
+  "po_ap_acct" VARCHAR(12)  DEFAULT '',
+  "po_ap_cc" VARCHAR(4)  DEFAULT '',
+  "po_export_850" BOOLEAN  DEFAULT FALSE,
+  "po_import_855" BOOLEAN  DEFAULT FALSE,
+  "po_import_856" BOOLEAN  DEFAULT FALSE,
+  "po_ship" VARCHAR(10)  DEFAULT '',
+  "po_edistatus" VARCHAR(10)  DEFAULT '',
+  "po_confirm" BOOLEAN  DEFAULT FALSE,
+  "po_char1" VARCHAR(30)  DEFAULT '',
+  "po_char2" VARCHAR(30)  DEFAULT '',
+  "po_char3" VARCHAR(30)  DEFAULT '',
+  "po_taxcode" VARCHAR(10)  DEFAULT '',
+  "po_entrytype" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS "idx_po_mstr_cust" ON "po_mstr" ("po_vend");
+CREATE INDEX IF NOT EXISTS "idx_po_mstr_sitestatus" ON "po_mstr" ("po_site", "po_status");
+CREATE INDEX IF NOT EXISTS "idx_po_mstr_custstatus" ON "po_mstr" ("po_vend", "po_status");
+CREATE INDEX IF NOT EXISTS "idx_po_mstr_custduedate" ON "po_mstr" ("po_vend", "po_due_date");
+
+CREATE TABLE IF NOT EXISTS "po_meta" (
+  "pom_nbr" VARCHAR(8) ,
+  "pom_desc" VARCHAR(80)  DEFAULT '',
+  "pom_type" VARCHAR(20)  DEFAULT '',
+  "pom_amttype" VARCHAR(20)  DEFAULT '',
+  "pom_amt" NUMERIC(14,2)  DEFAULT 0,
+  "pom_key" VARCHAR(50)  DEFAULT '',
+  "pom_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "po_tax" (
+  "pot_nbr" VARCHAR(8) ,
+  "pot_desc" VARCHAR(30)  DEFAULT '',
+  "pot_type" VARCHAR(20)  DEFAULT '',
+  "pot_amttype" VARCHAR(20)  DEFAULT '',
+  "pot_percent" NUMERIC(14,4)  DEFAULT 0,
+  "pot_amt" NUMERIC(14,2)  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "pod_tax" (
+  "podt_nbr" VARCHAR(8) ,
+  "podt_line" INTEGER  DEFAULT 0,
+  "podt_desc" VARCHAR(20)  DEFAULT '',
+  "podt_type" VARCHAR(20)  DEFAULT '',
+  "podt_amttype" VARCHAR(20)  DEFAULT '',
+  "podt_percent" NUMERIC(14,4)  DEFAULT 0,
+  "podt_amt" NUMERIC(14,2)  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "pod_mstr" (
+  "pod_nbr" VARCHAR(8)  DEFAULT '',
+  "pod_line" INTEGER  DEFAULT 0,
+  "pod_item" VARCHAR(100)  DEFAULT '',
+  "pod_venditem" VARCHAR(50)  DEFAULT '',
+  "pod_ord_qty" NUMERIC(18,8)  DEFAULT 0,
+  "pod_rcvd_qty" NUMERIC(18,8)  DEFAULT 0,
+  "pod_netprice" NUMERIC(18,8)  DEFAULT 0.00000,
+  "pod_disc" NUMERIC(18,8)  DEFAULT 0.00000,
+  "pod_listprice" NUMERIC(18,8)  DEFAULT 0.00000,
+  "pod_due_date" DATE DEFAULT NULL,
+  "pod_status" VARCHAR(30)  DEFAULT '',
+  "pod_site" VARCHAR(10)  DEFAULT '',
+  "pod_ord_date" DATE DEFAULT NULL,
+  "pod_uom" VARCHAR(3)  DEFAULT '',
+  "pod_desc" VARCHAR(100)  DEFAULT '',
+  "pod_ship" VARCHAR(8)  DEFAULT '',
+  "pod_char1" VARCHAR(30)  DEFAULT '',
+  "pod_char2" VARCHAR(30)  DEFAULT '',
+  "pod_char3" VARCHAR(30)  DEFAULT '',
+  "pod_taxamt" NUMERIC(18,8)  DEFAULT 0.0000,
+  "pod_taxcode" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS "idx_pod_mstr_nbrlineitem" ON "pod_mstr" ("pod_nbr", "pod_line", "pod_item");
+
+CREATE TABLE IF NOT EXISTS "po_addr" (
+  "poa_code" VARCHAR(10)  DEFAULT '',
+  "poa_shipto" VARCHAR(10)  DEFAULT '',
+  "poa_name" VARCHAR(50) DEFAULT '',
+  "poa_line1" VARCHAR(50) DEFAULT '',
+  "poa_line2" VARCHAR(50) DEFAULT '',
+  "poa_line3" VARCHAR(50) DEFAULT '',
+  "poa_city" VARCHAR(50) DEFAULT '',
+  "poa_state" VARCHAR(3) DEFAULT '',
+  "poa_zip" VARCHAR(15) DEFAULT '',
+  "poa_country" VARCHAR(3) DEFAULT '',
+  "poa_contact" VARCHAR(50) DEFAULT '',
+  "poa_phone" VARCHAR(15) DEFAULT '',
+  "poa_email" VARCHAR(100) DEFAULT '',
+  "poa_misc" VARCHAR(50) DEFAULT '',
+  "poa_plantcode" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "pos_ctrl" (
+  "posc_taxpercent" NUMERIC(14,4)  DEFAULT 0.0000,
+  "posc_taxacct" VARCHAR(12)  DEFAULT '',
+  "posc_bank" VARCHAR(30)  DEFAULT '',
+  "posc_varchar" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "pos_det" (
+  "posd_nbr" INTEGER  DEFAULT 0,
+  "posd_line" INTEGER  DEFAULT 0,
+  "posd_item" VARCHAR(100)  DEFAULT '',
+  "posd_desc" VARCHAR(100)  DEFAULT '',
+  "posd_ref" VARCHAR(50)  DEFAULT '',
+  "posd_qty" NUMERIC(18,8)  DEFAULT 0,
+  "posd_listprice" NUMERIC(14,2)  DEFAULT 0.00,
+  "posd_disc" NUMERIC(14,2)  DEFAULT 0.00,
+  "posd_netprice" NUMERIC(14,2)  DEFAULT 0.00,
+  "posd_tax" NUMERIC(14,2)  DEFAULT 0.00,
+  "posd_acct" VARCHAR(12)  DEFAULT '',
+  "posd_cc" VARCHAR(4)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "pos_mstr" (
+  "pos_nbr" INTEGER  DEFAULT 0,
+  "pos_key" VARCHAR(20)  DEFAULT '',
+  "pos_type" VARCHAR(10)  DEFAULT '',
+  "pos_entity" VARCHAR(10)  DEFAULT '',
+  "pos_entityname" VARCHAR(30)  DEFAULT '',
+  "pos_entrydate" DATE DEFAULT NULL,
+  "pos_entrytime" TIME  DEFAULT '00:00:00',
+  "pos_aracct" VARCHAR(12)  DEFAULT '',
+  "pos_arcc" VARCHAR(4)  DEFAULT '',
+  "pos_totqty" NUMERIC(18,8)  DEFAULT 0,
+  "pos_totlines" INTEGER  DEFAULT 0,
+  "pos_tottax" NUMERIC(14,2)  DEFAULT 0.00,
+  "pos_totamt" NUMERIC(14,2)  DEFAULT 0.00,
+  "pos_bank" VARCHAR(20)  DEFAULT '',
+  "pos_grossamt" NUMERIC(14,2)  DEFAULT 0.00,
+  "pos_status" VARCHAR(6)  DEFAULT 'commit',
+  "pos_site" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "prt_mstr" (
+  "prt_id" VARCHAR(10)  DEFAULT '',
+  "prt_type" VARCHAR(50)  DEFAULT '',
+  "prt_desc" VARCHAR(80)  DEFAULT '',
+  "prt_ip" VARCHAR(80)  DEFAULT '',
+  "prt_port" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "qual_mstr" (
+  "qual_id" INTEGER ,
+  "qual_site" VARCHAR(30)  DEFAULT '',
+  "qual_userid" VARCHAR(30)  DEFAULT '',
+  "qual_date_crt" DATE DEFAULT NULL,
+  "qual_date_upd" DATE DEFAULT NULL,
+  "qual_date_cls" DATE DEFAULT NULL,
+  "qual_originator" VARCHAR(30)  DEFAULT '',
+  "qual_vend" VARCHAR(30)  DEFAULT '',
+  "qual_vend_name" VARCHAR(30)  DEFAULT '',
+  "qual_vend_contact" VARCHAR(30)  DEFAULT '',
+  "qual_qpr" VARCHAR(1)  DEFAULT '',
+  "qual_infor" VARCHAR(1)  DEFAULT '',
+  "qual_sendsupp" VARCHAR(1)  DEFAULT '',
+  "qual_sort" VARCHAR(1)  DEFAULT '',
+  "qual_rework" VARCHAR(1)  DEFAULT '',
+  "qual_scrap" VARCHAR(1)  DEFAULT '',
+  "qual_dev" VARCHAR(1)  DEFAULT '',
+  "qual_dev_nbr" VARCHAR(30)  DEFAULT '',
+  "qual_src_line" VARCHAR(1)  DEFAULT '',
+  "qual_line_dept" VARCHAR(30)  DEFAULT '',
+  "qual_src_recv" VARCHAR(1)  DEFAULT '',
+  "qual_src_cust" VARCHAR(1)  DEFAULT '',
+  "qual_src_eng" VARCHAR(1)  DEFAULT '',
+  "qual_src_oth" VARCHAR(1)  DEFAULT '',
+  "qual_src_oth_desc" VARCHAR(30)  DEFAULT '',
+  "qual_int_sup" VARCHAR(1)  DEFAULT '0',
+  "qual_ext_sup" VARCHAR(1)  DEFAULT '',
+  "qual_item" VARCHAR(36)  DEFAULT '',
+  "qual_item_desc" VARCHAR(30)  DEFAULT '',
+  "qual_qty_rej" INTEGER  DEFAULT 0,
+  "qual_qty_susp" VARCHAR(30)  DEFAULT '',
+  "qual_qty_tot_def" INTEGER  DEFAULT 0,
+  "qual_desc_iss" VARCHAR(500)  DEFAULT '',
+  "qual_desc_fin_hist" VARCHAR(500)  DEFAULT '',
+  "qual_desc_sqe_comt" VARCHAR(500)  DEFAULT '',
+  "qual_tot_charge" NUMERIC(14,2)  DEFAULT 0,
+  "qual_dec1" NUMERIC(14,4)  DEFAULT 0,
+  "qual_date1" DATE DEFAULT NULL,
+  "qual_int1" INTEGER  DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS "recv_det" (
+  "rvd_id" VARCHAR(8)  DEFAULT '',
+  "rvd_po" VARCHAR(30)  DEFAULT '',
+  "rvd_poline" INTEGER DEFAULT 0,
+  "rvd_packingslip" VARCHAR(30)  DEFAULT '',
+  "rvd_item" VARCHAR(100)  DEFAULT '',
+  "rvd_qty" NUMERIC(18,8)  DEFAULT 0.00000,
+  "rvd_date" DATE DEFAULT NULL,
+  "rvd_listprice" NUMERIC(18,8)  DEFAULT 0.00000,
+  "rvd_netprice" NUMERIC(18,8)  DEFAULT 0.00000,
+  "rvd_disc" NUMERIC(18,8)  DEFAULT 0.00000,
+  "rvd_lot" VARCHAR(30)  DEFAULT '',
+  "rvd_wh" VARCHAR(10)  DEFAULT '',
+  "rvd_serial" VARCHAR(30)  DEFAULT '',
+  "rvd_loc" VARCHAR(30)  DEFAULT '',
+  "rvd_jobnbr" VARCHAR(30)  DEFAULT '',
+  "rvd_site" VARCHAR(10)  DEFAULT '',
+  "rvd_status" BOOLEAN DEFAULT FALSE,
+  "rvd_rline" INTEGER DEFAULT 0,
+  "rvd_voqty" NUMERIC(18,8)  DEFAULT 0.00000,
+  "rvd_cost" NUMERIC(18,8)  DEFAULT 0.00000,
+  "rvd_uom" VARCHAR(3)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "recv_mstr" (
+  "rv_id" VARCHAR(8)  DEFAULT '',
+  "rv_vend" VARCHAR(10)  DEFAULT '',
+  "rv_recvdate" DATE DEFAULT NULL,
+  "rv_status" BOOLEAN  DEFAULT FALSE,
+  "rv_packingslip" VARCHAR(30)  DEFAULT '',
+  "rv_userid" VARCHAR(8)  DEFAULT '',
+  "rv_ap_acct" VARCHAR(12)  DEFAULT '',
+  "rv_ap_cc" VARCHAR(4)  DEFAULT '',
+  "rv_terms" VARCHAR(30)  DEFAULT '',
+  "rv_site" VARCHAR(10)  DEFAULT '',
+  "rv_confdate" DATE DEFAULT NULL,
+  "rv_ref" VARCHAR(30) DEFAULT '',
+  "rv_rmks" VARCHAR(30) DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "req_auth" (
+  "reqa_owner" VARCHAR(30)  DEFAULT '',
+  "reqa_desc" VARCHAR(200)  DEFAULT '',
+  "reqa_sequence" INTEGER  DEFAULT 0,
+  "reqa_enabled" BOOLEAN  DEFAULT FALSE,
+  "reqa_email" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "req_ctrl" (
+  "req_admins" VARCHAR(1000)  DEFAULT '',
+  "req_amt_threshold" INTEGER  DEFAULT 0,
+  "req_threshold_user" VARCHAR(10)  DEFAULT '',
+  "req_requestor_email" BOOLEAN  DEFAULT FALSE,
+  "req_varchar" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "req_det" (
+  "reqd_id" INTEGER ,
+  "reqd_item" VARCHAR(80)  DEFAULT '',
+  "reqd_price" NUMERIC(10,2)  DEFAULT 0,
+  "reqd_qty" NUMERIC(18,8)  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "req_mstr" (
+  "req_id" INTEGER ,
+  "req_name" VARCHAR(30)  DEFAULT '',
+  "req_date" DATE DEFAULT NULL,
+  "req_vend" VARCHAR(100)  DEFAULT '',
+  "req_type" VARCHAR(30)  DEFAULT '',
+  "req_dept" VARCHAR(30)  DEFAULT '',
+  "req_amt" NUMERIC(10,2)  DEFAULT 0,
+  "req_qty" NUMERIC(18,8)  DEFAULT 0,
+  "req_desc" VARCHAR(300)  DEFAULT '',
+  "req_status" VARCHAR(8)  DEFAULT '',
+  "req_po" VARCHAR(10)  DEFAULT '',
+  "req_acct" VARCHAR(12)  DEFAULT '',
+  "req_cc" VARCHAR(10)  DEFAULT '',
+  "req_proj" VARCHAR(30)  DEFAULT '',
+  "req_AR" VARCHAR(30)  DEFAULT '',
+  "req_site" VARCHAR(10) DEFAULT '',
+  "req_vendnbr" VARCHAR(30) DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "req_task" (
+  "reqt_id" INTEGER  DEFAULT 0,
+  "reqt_class" VARCHAR(30)  DEFAULT '',
+  "reqt_owner" VARCHAR(30)  DEFAULT '',
+  "reqt_date_create" DATE DEFAULT NULL,
+  "reqt_date_approve" DATE DEFAULT NULL,
+  "reqt_status" VARCHAR(8)  DEFAULT '',
+  "reqt_dtm_approve" TIMESTAMP DEFAULT NULL,
+  "reqt_dtm_create" TIMESTAMP DEFAULT NULL,
+  "reqt_comments" VARCHAR(200)  DEFAULT '',
+  "reqt_sequence" INTEGER  DEFAULT 0,
+  "reqt_email" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "samlog" (
+  "id" INTEGER  DEFAULT 0,
+  "plant" VARCHAR(8)  DEFAULT '',
+  "shift" VARCHAR(8)  DEFAULT '',
+  "ordernbr" VARCHAR(20)  DEFAULT '',
+  "matl" VARCHAR(50)  DEFAULT '',
+  "entrydate" DATE DEFAULT NULL,
+  "packager" VARCHAR(50)  DEFAULT '',
+  "batchnbr" VARCHAR(20)  DEFAULT '',
+  "bagtype" VARCHAR(10)  DEFAULT '',
+  "unitweight" NUMERIC(10,4)  DEFAULT 0.0000,
+  "pallets" NUMERIC(10,4)  DEFAULT 0.0000,
+  "bags" NUMERIC(10,4)  DEFAULT 0.0000,
+  "drums" NUMERIC(10,4)  DEFAULT 0.0000
+);
+
+CREATE TABLE IF NOT EXISTS "order_ctrl" (
+  "orc_autosource" BOOLEAN  DEFAULT FALSE,
+  "orc_autoinvoice" BOOLEAN  DEFAULT FALSE,
+  "orc_autoallocate" BOOLEAN  DEFAULT FALSE,
+  "orc_custitem" BOOLEAN  DEFAULT FALSE,
+  "orc_srvm_type" BOOLEAN  DEFAULT FALSE,
+  "orc_srvm_item_default" BOOLEAN  DEFAULT FALSE,
+  "orc_exceedqohu" BOOLEAN  DEFAULT FALSE,
+  "orc_varchar" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "cm_ctrl" (
+  "cmc_autocust" BOOLEAN  DEFAULT FALSE,
+  "cmc_varchar" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "vd_ctrl" (
+  "vdc_autovend" BOOLEAN  DEFAULT FALSE,
+  "vdc_varchar" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ship_ctrl" (
+  "shc_confirm" BOOLEAN  DEFAULT FALSE,
+  "shc_custitemonly" BOOLEAN  DEFAULT FALSE,
+  "shc_varchar" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ship_det" (
+  "shd_id" VARCHAR(8)  DEFAULT '',
+  "shd_line" INTEGER  DEFAULT 0,
+  "shd_so" VARCHAR(30)  DEFAULT '',
+  "shd_soline" INTEGER  DEFAULT 0,
+  "shd_po" VARCHAR(30)  DEFAULT '',
+  "shd_item" VARCHAR(100)  DEFAULT '',
+  "shd_qty" NUMERIC(18,8)  DEFAULT 0,
+  "shd_date" DATE DEFAULT NULL,
+  "shd_char1" VARCHAR(30)  DEFAULT '',
+  "shd_char2" VARCHAR(30)  DEFAULT '',
+  "shd_char3" VARCHAR(30)  DEFAULT '',
+  "shd_listprice" NUMERIC(18,8)  DEFAULT 0.0000,
+  "shd_netprice" NUMERIC(18,8)  DEFAULT 0.0000,
+  "shd_disc" NUMERIC(18,8)  DEFAULT 0.00,
+  "shd_taxamt" NUMERIC(18,8)  DEFAULT 0.00,
+  "shd_taxpercent" NUMERIC(18,8)  DEFAULT 0.00,
+  "shd_lot" VARCHAR(30)  DEFAULT '',
+  "shd_loc" VARCHAR(30)  DEFAULT '',
+  "shd_wh" VARCHAR(10)  DEFAULT '',
+  "shd_serial" VARCHAR(30)  DEFAULT '',
+  "shd_jobnbr" VARCHAR(30)  DEFAULT '',
+  "shd_site" VARCHAR(10)  DEFAULT '',
+  "shd_curr" VARCHAR(3)  DEFAULT '',
+  "shd_custitem" VARCHAR(50)  DEFAULT '',
+  "shd_cumqty" NUMERIC(18,8)  DEFAULT 0,
+  "shd_ref" VARCHAR(30)  DEFAULT '',
+  "shd_sku" VARCHAR(30)  DEFAULT '',
+  "shd_desc" VARCHAR(100)  DEFAULT '',
+  "shd_uom" VARCHAR(3)  DEFAULT '',
+  "shd_cont" VARCHAR(30)  DEFAULT '',
+  "shd_bom" VARCHAR(36)  DEFAULT '',
+  "shd_packqty" NUMERIC(14,4)  DEFAULT 0.00,
+  "shd_kvpair" VARCHAR(500)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "dod_mstr" (
+  "dod_nbr" VARCHAR(8)  DEFAULT '',
+  "dod_line" INTEGER  DEFAULT 0,
+  "dod_item" VARCHAR(36)  DEFAULT '',
+  "dod_qty" NUMERIC(18,8)  DEFAULT 0,
+  "dod_ref" VARCHAR(30)  DEFAULT '',
+  "dod_serial" VARCHAR(30)  DEFAULT '',
+  "dod_uom" VARCHAR(3)  DEFAULT '',
+  "dod_char1" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "cfo_mstr" (
+  "cfo_nbr" VARCHAR(8)  DEFAULT '',
+  "cfo_cust" VARCHAR(30)  DEFAULT '',
+  "cfo_custfonbr" VARCHAR(30)  DEFAULT '',
+  "cfo_revision" INTEGER  DEFAULT 0,
+  "cfo_servicetype" VARCHAR(50)  DEFAULT '',
+  "cfo_equipmenttype" VARCHAR(50)  DEFAULT '',
+  "cfo_truckid" VARCHAR(20)  DEFAULT '',
+  "cfo_trailernbr" VARCHAR(20)  DEFAULT '',
+  "cfo_orderstatus" VARCHAR(30)  DEFAULT '',
+  "cfo_deliverystatus" VARCHAR(30)  DEFAULT '',
+  "cfo_driver" VARCHAR(50)  DEFAULT '',
+  "cfo_drivercell" VARCHAR(15)  DEFAULT '',
+  "cfo_type" VARCHAR(30)  DEFAULT '',
+  "cfo_brokerid" VARCHAR(20)  DEFAULT '',
+  "cfo_brokercontact" VARCHAR(50)  DEFAULT '',
+  "cfo_brokercell" VARCHAR(15)  DEFAULT '',
+  "cfo_ratetype" VARCHAR(30)  DEFAULT '',
+  "cfo_rate" NUMERIC(18,8)  DEFAULT 0,
+  "cfo_mileage" NUMERIC(14,2)  DEFAULT 0,
+  "cfo_driverrate" NUMERIC(18,8)  DEFAULT 0,
+  "cfo_driverstd" BOOLEAN  DEFAULT FALSE,
+  "cfo_weight" NUMERIC(14,2)  DEFAULT 0,
+  "cfo_orddate" DATE DEFAULT NULL,
+  "cfo_confdate" DATE DEFAULT NULL,
+  "cfo_ishazmat" BOOLEAN  DEFAULT FALSE,
+  "cfo_miscexpense" NUMERIC(14,2)  DEFAULT 0,
+  "cfo_misccharges" NUMERIC(14,2)  DEFAULT 0,
+  "cfo_cost" NUMERIC(14,2)  DEFAULT 0,
+  "cfo_bol" VARCHAR(30)  DEFAULT '',
+  "cfo_rmks" VARCHAR(2000)  DEFAULT '',
+  "cfo_derived" VARCHAR(100)  DEFAULT '',
+  "cfo_logic" VARCHAR(100)  DEFAULT '',
+  "cfo_site" VARCHAR(10)  DEFAULT '',
+  "cfo_edi" BOOLEAN  DEFAULT FALSE,
+  "cfo_edireason" VARCHAR(50)  DEFAULT '',
+  "cfo_defaultrev" BOOLEAN  DEFAULT FALSE,
+  "cfo_rejectcode" VARCHAR(10)  DEFAULT '',
+  "cfo_rejection" VARCHAR(100)  DEFAULT '',
+  "cfo_uniquekey" VARCHAR(80)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "cfo_det" (
+  "cfod_nbr" VARCHAR(8)  DEFAULT '',
+  "cfod_revision" INTEGER  DEFAULT 0,
+  "cfod_stopline" VARCHAR(8)  DEFAULT '',
+  "cfod_seq" VARCHAR(8)  DEFAULT '',
+  "cfod_type" VARCHAR(20)  DEFAULT '',
+  "cfod_code" VARCHAR(10)  DEFAULT '',
+  "cfod_name" VARCHAR(50)  DEFAULT '',
+  "cfod_line1" VARCHAR(50)  DEFAULT '',
+  "cfod_line2" VARCHAR(50)  DEFAULT '',
+  "cfod_line3" VARCHAR(50)  DEFAULT '',
+  "cfod_city" VARCHAR(50)  DEFAULT '',
+  "cfod_state" VARCHAR(3)  DEFAULT '',
+  "cfod_zip" VARCHAR(15)  DEFAULT '',
+  "cfod_country" VARCHAR(3)  DEFAULT '',
+  "cfod_phone" VARCHAR(15)  DEFAULT '',
+  "cfod_email" VARCHAR(80)  DEFAULT '',
+  "cfod_contact" VARCHAR(80)  DEFAULT '',
+  "cfod_misc" VARCHAR(80)  DEFAULT '',
+  "cfod_rmks" VARCHAR(2000)  DEFAULT '',
+  "cfod_reference" VARCHAR(30)  DEFAULT '',
+  "cfod_ordnum" VARCHAR(30)  DEFAULT '',
+  "cfod_weight" NUMERIC(14,2)  DEFAULT 0,
+  "cfod_pallet" NUMERIC(14,2)  DEFAULT 0,
+  "cfod_ladingqty" NUMERIC(14,2)  DEFAULT 0,
+  "cfod_hazmat" VARCHAR(50)  DEFAULT '',
+  "cfod_datecode" VARCHAR(8)  DEFAULT '',
+  "cfod_datetype" VARCHAR(80)  DEFAULT '',
+  "cfod_date" DATE DEFAULT NULL,
+  "cfod_datecode2" VARCHAR(8)  DEFAULT '',
+  "cfod_datetype2" VARCHAR(80)  DEFAULT '',
+  "cfod_date2" DATE DEFAULT NULL,
+  "cfod_timecode1" VARCHAR(8)  DEFAULT '',
+  "cfod_timetype1" VARCHAR(70)  DEFAULT '',
+  "cfod_time1" VARCHAR(8)  DEFAULT '',
+  "cfod_timezone1" VARCHAR(10)  DEFAULT '',
+  "cfod_timecode2" VARCHAR(8)  DEFAULT '',
+  "cfod_timetype2" VARCHAR(50)  DEFAULT '',
+  "cfod_time2" VARCHAR(8)  DEFAULT '',
+  "cfod_timezone2" VARCHAR(10)  DEFAULT '',
+  "cfod_rate" NUMERIC(18,8)  DEFAULT 0,
+  "cfod_miles" NUMERIC(14,2)  DEFAULT 0,
+  "cfod_volume" NUMERIC(14,2)  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "cfo_item" (
+  "cfoi_nbr" VARCHAR(8)  DEFAULT '',
+  "cfoi_revision" INTEGER  DEFAULT 0,
+  "cfoi_stopline" VARCHAR(8)  DEFAULT '',
+  "cfoi_itemline" VARCHAR(8)  DEFAULT '',
+  "cfoi_item" VARCHAR(50)  DEFAULT '',
+  "cfoi_itemdesc" VARCHAR(100)  DEFAULT '',
+  "cfoi_order" VARCHAR(30)  DEFAULT '',
+  "cfoi_qty" NUMERIC(18,8)  DEFAULT 0,
+  "cfoi_pallets" NUMERIC(18,8)  DEFAULT 0,
+  "cfoi_weight" NUMERIC(18,8)  DEFAULT 0,
+  "cfoi_ref" VARCHAR(50)  DEFAULT '',
+  "cfoi_rmks" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "cfo_meta" (
+  "cfom_id" VARCHAR(8) ,
+  "cfom_revision" INTEGER  DEFAULT 0,
+  "cfom_type" VARCHAR(80) ,
+  "cfom_key" VARCHAR(80) ,
+  "cfom_value" VARCHAR(80) 
+);
+
+CREATE TABLE IF NOT EXISTS "cfod_meta" (
+  "cfodm_id" VARCHAR(8) ,
+  "cfodm_revision" INTEGER  DEFAULT 0,
+  "cfodm_stopline" VARCHAR(8) ,
+  "cfodm_type" VARCHAR(80) ,
+  "cfodm_key" VARCHAR(80) ,
+  "cfodm_value" VARCHAR(80) 
+);
+
+CREATE TABLE IF NOT EXISTS "cfoi_meta" (
+  "cfoim_id" VARCHAR(8) ,
+  "cfoim_revision" INTEGER  DEFAULT 0,
+  "cfoim_stopline" VARCHAR(8) ,
+  "cfoim_itemline" VARCHAR(8) ,
+  "cfoim_type" VARCHAR(80) ,
+  "cfoim_key" VARCHAR(80) ,
+  "cfoim_value" VARCHAR(80) 
+);
+
+CREATE TABLE IF NOT EXISTS "do_mstr" (
+  "do_nbr" VARCHAR(8)  DEFAULT '',
+  "do_site" VARCHAR(10)  DEFAULT '',
+  "do_type" VARCHAR(10)  DEFAULT '',
+  "do_wh_from" VARCHAR(10)  DEFAULT '',
+  "do_wh_to" VARCHAR(10)  DEFAULT '',
+  "do_shipdate" DATE DEFAULT NULL,
+  "do_recvdate" DATE DEFAULT NULL,
+  "do_status" VARCHAR(30)  DEFAULT '',
+  "do_ref" VARCHAR(30)  DEFAULT '',
+  "do_rmks" VARCHAR(60)  DEFAULT '',
+  "do_shipvia" VARCHAR(30)  DEFAULT '',
+  "do_pallets" INTEGER  DEFAULT 0,
+  "do_gross_wt" INTEGER  DEFAULT 0,
+  "do_char1" VARCHAR(30)  DEFAULT '',
+  "do_char2" VARCHAR(30)  DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS "ship_log" (
+  "shl_id" VARCHAR(8)  DEFAULT '',
+  "shl_type" VARCHAR(8)  DEFAULT '',
+  "shl_datetime" VARCHAR(20)  DEFAULT '',
+  "shl_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "ship_mstr" (
+  "sh_id" VARCHAR(8)  DEFAULT '',
+  "sh_cust" VARCHAR(8)  DEFAULT '',
+  "sh_ship" VARCHAR(8)  DEFAULT '',
+  "sh_shipdate" DATE DEFAULT NULL,
+  "sh_status" VARCHAR(1)  DEFAULT '0',
+  "sh_char1" VARCHAR(30)  DEFAULT '',
+  "sh_char2" VARCHAR(30)  DEFAULT '',
+  "sh_char3" VARCHAR(30)  DEFAULT '',
+  "sh_confdate" DATE DEFAULT NULL,
+  "sh_userid" VARCHAR(8)  DEFAULT '',
+  "sh_ref" VARCHAR(30)  DEFAULT '',
+  "sh_bol" VARCHAR(30)  DEFAULT '',
+  "sh_rmks" VARCHAR(60)  DEFAULT '',
+  "sh_ar_acct" VARCHAR(12)  DEFAULT '',
+  "sh_ar_cc" VARCHAR(4)  DEFAULT '',
+  "sh_cust_terms" VARCHAR(30)  DEFAULT '',
+  "sh_taxcode" VARCHAR(10)  DEFAULT '',
+  "sh_site" VARCHAR(10)  DEFAULT '',
+  "sh_wh" VARCHAR(10)  DEFAULT '',
+  "sh_shipvia" VARCHAR(30)  DEFAULT '',
+  "sh_gross_wt" INTEGER  DEFAULT 0,
+  "sh_net_wt" INTEGER  DEFAULT 0,
+  "sh_po" VARCHAR(30)  DEFAULT '',
+  "sh_so" VARCHAR(30)  DEFAULT '',
+  "sh_curr" VARCHAR(3)  DEFAULT '',
+  "sh_trailer" VARCHAR(30)  DEFAULT '',
+  "sh_freight" VARCHAR(30)  DEFAULT '',
+  "sh_po_date" DATE DEFAULT NULL,
+  "sh_type" VARCHAR(3)  DEFAULT '',
+  "sh_boxes" INTEGER  DEFAULT 0,
+  "sh_pallets" INTEGER  DEFAULT 0,
+  "sh_export_810" BOOLEAN  DEFAULT FALSE,
+  "sh_export_856" BOOLEAN  DEFAULT FALSE,
+  "sh_shipfrom" VARCHAR(8)  DEFAULT '',
+  "sh_duedate" DATE DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS "ship_tree" (
+  "ship_parent" VARCHAR(40)  DEFAULT '',
+  "ship_child" VARCHAR(40)  DEFAULT '',
+  "ship_site" VARCHAR(10)  DEFAULT '',
+  "ship_type" VARCHAR(10)  DEFAULT '',
+  "ship_sh" VARCHAR(10)  DEFAULT '',
+  "ship_shline" VARCHAR(8)  DEFAULT '',
+  "ship_so" VARCHAR(10)  DEFAULT '',
+  "ship_soline" VARCHAR(8)  DEFAULT '',
+  "ship_po" VARCHAR(30)  DEFAULT '',
+  "ship_item" VARCHAR(36)  DEFAULT '',
+  "ship_qty" NUMERIC(18,8)  DEFAULT 0,
+  "ship_serial" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "site_mstr" (
+  "site_site" VARCHAR(10) ,
+  "site_desc" VARCHAR(50) DEFAULT '',
+  "site_line1" VARCHAR(50)  DEFAULT '',
+  "site_line2" VARCHAR(50)  DEFAULT '',
+  "site_line3" VARCHAR(50)  DEFAULT '',
+  "site_city" VARCHAR(50)  DEFAULT '',
+  "site_state" VARCHAR(3)  DEFAULT '',
+  "site_zip" VARCHAR(15)  DEFAULT '',
+  "site_country" VARCHAR(3)  DEFAULT '',
+  "site_phone" VARCHAR(30)  DEFAULT '',
+  "site_web" VARCHAR(30)  DEFAULT '',
+  "site_logo" VARCHAR(100)  DEFAULT '',
+  "site_iv_jasper" VARCHAR(100)  DEFAULT '',
+  "site_sh_jasper" VARCHAR(100)  DEFAULT '',
+  "site_sqename" VARCHAR(30)  DEFAULT '',
+  "site_sqephone" VARCHAR(30)  DEFAULT '',
+  "site_sqefax" VARCHAR(30)  DEFAULT '',
+  "site_sqeemail" VARCHAR(60)  DEFAULT '',
+  "site_po_jasper" VARCHAR(100)  DEFAULT '',
+  "site_or_jasper" VARCHAR(100)  DEFAULT '',
+  "site_pos_jasper" VARCHAR(100)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "siteu_mstr" (
+  "siteu_userid" VARCHAR(10)  DEFAULT '',
+  "siteu_site" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "sv_mstr" (
+  "sv_nbr" VARCHAR(8) ,
+  "sv_cust" VARCHAR(30)  DEFAULT '',
+  "sv_ship" VARCHAR(8)  DEFAULT '',
+  "sv_po" VARCHAR(30)  DEFAULT '',
+  "sv_crew" VARCHAR(30)  DEFAULT '',
+  "sv_create_date" DATE DEFAULT NULL,
+  "sv_due_date" DATE DEFAULT NULL,
+  "sv_rmks" VARCHAR(200)  DEFAULT '',
+  "sv_status" VARCHAR(30)  DEFAULT '',
+  "sv_issched" BOOLEAN  DEFAULT FALSE,
+  "sv_userid" VARCHAR(30)  DEFAULT '',
+  "sv_type" VARCHAR(30)  DEFAULT '',
+  "sv_char1" VARCHAR(30)  DEFAULT '',
+  "sv_char2" VARCHAR(30)  DEFAULT '',
+  "sv_char3" VARCHAR(30)  DEFAULT '',
+  "sv_terms" VARCHAR(30)  DEFAULT '',
+  "sv_curr" VARCHAR(3)  DEFAULT '',
+  "sv_ar_acct" VARCHAR(12)  DEFAULT '',
+  "sv_ar_cc" VARCHAR(4)  DEFAULT '',
+  "sv_onhold" BOOLEAN  DEFAULT FALSE,
+  "sv_taxcode" VARCHAR(10)  DEFAULT '',
+  "sv_site" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "svd_det" (
+  "svd_nbr" VARCHAR(8) ,
+  "svd_line" INTEGER  DEFAULT 0,
+  "svd_uom" VARCHAR(3)  DEFAULT '',
+  "svd_item" VARCHAR(200)  DEFAULT '',
+  "svd_desc" VARCHAR(100)  DEFAULT '',
+  "svd_type" VARCHAR(10)  DEFAULT '',
+  "svd_custitem" VARCHAR(50)  DEFAULT '',
+  "svd_qty" NUMERIC(18,8)  DEFAULT 0,
+  "svd_completed_hrs" INTEGER  DEFAULT 0,
+  "svd_po" VARCHAR(30)  DEFAULT '',
+  "svd_ord_date" DATE DEFAULT NULL,
+  "svd_due_date" DATE DEFAULT NULL,
+  "svd_create_date" DATE DEFAULT NULL,
+  "svd_char1" VARCHAR(30)  DEFAULT '',
+  "svd_char2" VARCHAR(30)  DEFAULT '',
+  "svd_char3" VARCHAR(30)  DEFAULT '',
+  "svd_status" VARCHAR(30)  DEFAULT '',
+  "svd_listprice" NUMERIC(18,8)  DEFAULT 0.0000,
+  "svd_netprice" NUMERIC(18,8)  DEFAULT 0.0000,
+  "svd_disc" NUMERIC(12,2)  DEFAULT 0.00,
+  "svd_taxamt" NUMERIC(18,8)  DEFAULT 0.0000,
+  "svd_taxcode" VARCHAR(10)  DEFAULT '',
+  "svd_site" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "or_mstr" (
+  "or_bsid" VARCHAR(30) ,
+  "or_id" VARCHAR(30) ,
+  "or_nbr" VARCHAR(30) ,
+  "or_key" VARCHAR(40) ,
+  "or_type" VARCHAR(10) ,
+  "or_platform" VARCHAR(30) ,
+  "or_cust" VARCHAR(20)  DEFAULT '',
+  "or_ship" VARCHAR(20)  DEFAULT '',
+  "or_site" VARCHAR(20)  DEFAULT '',
+  "or_createdvia" VARCHAR(100)  DEFAULT '',
+  "or_create_date" DATE DEFAULT NULL,
+  "or_create_date_gmt" VARCHAR(30) DEFAULT '',
+  "or_mod_date" DATE DEFAULT NULL,
+  "or_mod_date_gmt" VARCHAR(30) DEFAULT '',
+  "or_ship_date" DATE DEFAULT NULL,
+  "or_ship_date_gmt" VARCHAR(30) DEFAULT '',
+  "or_status" VARCHAR(30)  DEFAULT '',
+  "or_shipmethod" VARCHAR(30)  DEFAULT '',
+  "or_shipservice" VARCHAR(30)  DEFAULT '',
+  "or_curr" VARCHAR(3)  DEFAULT '',
+  "or_ar_acct" VARCHAR(12)  DEFAULT '',
+  "or_ar_cc" VARCHAR(4)  DEFAULT '',
+  "or_remarks" VARCHAR(200)  DEFAULT '',
+  "or_total_ship" NUMERIC(12,2)  DEFAULT 0.00,
+  "or_total_ship_tax" NUMERIC(12,2)  DEFAULT 0.00,
+  "or_total_disc" NUMERIC(12,2)  DEFAULT 0.00,
+  "or_total_disc_tax" NUMERIC(12,2)  DEFAULT 0.00,
+  "or_total" NUMERIC(12,2)  DEFAULT 0.00,
+  "or_total_tax" NUMERIC(12,2)  DEFAULT 0.00,
+  "or_lines_tax" NUMERIC(12,2)  DEFAULT 0.00,
+  "or_paymentmethod" VARCHAR(30)  DEFAULT '',
+  "or_paymentmethod_title" VARCHAR(70)  DEFAULT '',
+  "or_transid" VARCHAR(40)  DEFAULT '',
+  "or_sourced" BOOLEAN  DEFAULT FALSE,
+  "or_multivend" BOOLEAN  DEFAULT FALSE,
+  "or_entrytype" VARCHAR(10)  DEFAULT '',
+  "or_refund" BOOLEAN  DEFAULT FALSE,
+  "or_refundid" VARCHAR(30)  DEFAULT '',
+  "or_refundnote" VARCHAR(200)  DEFAULT '',
+  "or_misc1" VARCHAR(30)  DEFAULT '',
+  "or_misc2" VARCHAR(30)  DEFAULT '',
+  "or_misc3" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "or_meta" (
+  "or_bsid" VARCHAR(30)  DEFAULT '',
+  "or_type" VARCHAR(80)  DEFAULT '',
+  "or_key" VARCHAR(80)  DEFAULT '',
+  "or_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "or_tran" (
+  "ort_id" SERIAL PRIMARY KEY,
+  "ort_bsid" VARCHAR(30) ,
+  "ort_type" VARCHAR(30) ,
+  "ort_processed" BOOLEAN  DEFAULT FALSE,
+  "ort_ts_processed" VARCHAR(30) ,
+  "ort_ts_create" VARCHAR(30) 
+);
+
+CREATE TABLE IF NOT EXISTS "ord_det" (
+  "ord_bsid" VARCHAR(30) ,
+  "ord_bsline" VARCHAR(30) ,
+  "ord_id" VARCHAR(30) ,
+  "ord_line" VARCHAR(30) ,
+  "ord_item" VARCHAR(80) ,
+  "ord_desc" VARCHAR(80) ,
+  "ord_productid" VARCHAR(30) ,
+  "ord_variationid" VARCHAR(30) ,
+  "ord_taxclass" VARCHAR(30) ,
+  "ord_status" VARCHAR(30) ,
+  "ord_ord_qty" NUMERIC(18,8)  DEFAULT 0,
+  "ord_ship_qty" NUMERIC(18,8)  DEFAULT 0,
+  "ord_price" NUMERIC(12,2)  DEFAULT 0.00,
+  "ord_total" NUMERIC(12,2)  DEFAULT 0.00,
+  "ord_total_tax" NUMERIC(12,2)  DEFAULT 0.00,
+  "ord_total_shipping" NUMERIC(12,2)  DEFAULT 0.00,
+  "ord_total_shipping_tax" NUMERIC(12,2)  DEFAULT 0.00,
+  "ord_sku" VARCHAR(50) ,
+  "ord_upc" VARCHAR(50) ,
+  "ord_vend" VARCHAR(20) ,
+  "ord_po" VARCHAR(20) ,
+  "ord_poline" INTEGER  DEFAULT 0,
+  "ord_shipmethod" VARCHAR(30) ,
+  "ord_shipservice" VARCHAR(30) ,
+  "ord_sourced" BOOLEAN  DEFAULT FALSE,
+  "ord_ship" VARCHAR(8) ,
+  "ord_export_850" BOOLEAN  DEFAULT FALSE,
+  "ord_import_855" BOOLEAN  DEFAULT FALSE,
+  "ord_import_856" BOOLEAN  DEFAULT FALSE,
+  "ord_misc1" VARCHAR(30) ,
+  "ord_misc2" VARCHAR(30) ,
+  "ord_misc3" VARCHAR(30) 
+);
+
+CREATE TABLE IF NOT EXISTS "ord_meta" (
+  "ordm_bsid" VARCHAR(30)  DEFAULT '',
+  "ordm_bsline" VARCHAR(30)  DEFAULT '',
+  "ordm_type" VARCHAR(80)  DEFAULT '',
+  "ordm_key" VARCHAR(80)  DEFAULT '',
+  "ordm_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "so_mstr" (
+  "so_nbr" VARCHAR(8)  PRIMARY KEY,
+  "so_cust" VARCHAR(30)  DEFAULT '',
+  "so_ship" VARCHAR(8)  DEFAULT '',
+  "so_po" VARCHAR(30)  DEFAULT '',
+  "so_create_date" DATE DEFAULT NULL,
+  "so_due_date" DATE DEFAULT NULL,
+  "so_rmks" VARCHAR(200)  DEFAULT '',
+  "so_shipvia" VARCHAR(30)  DEFAULT '',
+  "so_ord_date" DATE DEFAULT NULL,
+  "so_status" VARCHAR(30)  DEFAULT '',
+  "so_issourced" BOOLEAN  DEFAULT FALSE,
+  "so_userid" VARCHAR(30)  DEFAULT '',
+  "so_type" VARCHAR(30)  DEFAULT '',
+  "so_char1" VARCHAR(90)  DEFAULT '',
+  "so_char2" VARCHAR(90)  DEFAULT '',
+  "so_char3" VARCHAR(90)  DEFAULT '',
+  "so_terms" VARCHAR(30)  DEFAULT '',
+  "so_curr" VARCHAR(3)  DEFAULT '',
+  "so_ar_acct" VARCHAR(12)  DEFAULT '',
+  "so_ar_cc" VARCHAR(4)  DEFAULT '',
+  "so_onhold" BOOLEAN  DEFAULT FALSE,
+  "so_taxcode" VARCHAR(10)  DEFAULT '',
+  "so_wh" VARCHAR(10)  DEFAULT '',
+  "so_site" VARCHAR(10)  DEFAULT '',
+  "so_isallocated" VARCHAR(1)  DEFAULT '',
+  "so_export_855" BOOLEAN  DEFAULT FALSE,
+  "so_entrytype" VARCHAR(10)  DEFAULT '',
+  "so_confirm" BOOLEAN  DEFAULT FALSE,
+  "so_plan" BOOLEAN  DEFAULT TRUE,
+  "so_mod_date" DATE DEFAULT NULL,
+  "so_cascade" BOOLEAN  DEFAULT FALSE,
+  "so_slsperson1" VARCHAR(100)  DEFAULT '',
+  "so_slsperson2" VARCHAR(100)  DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS "idx_so_mstr_cust" ON "so_mstr" ("so_cust");
+CREATE INDEX IF NOT EXISTS "idx_so_mstr_sitestatus" ON "so_mstr" ("so_site", "so_status");
+CREATE INDEX IF NOT EXISTS "idx_so_mstr_custstatus" ON "so_mstr" ("so_cust", "so_status");
+CREATE INDEX IF NOT EXISTS "idx_so_mstr_custduedate" ON "so_mstr" ("so_cust", "so_due_date");
+
+CREATE TABLE IF NOT EXISTS "so_tax" (
+  "sot_nbr" VARCHAR(8) ,
+  "sot_desc" VARCHAR(30)  DEFAULT '',
+  "sot_type" VARCHAR(20)  DEFAULT '',
+  "sot_amttype" VARCHAR(20)  DEFAULT '',
+  "sot_percent" NUMERIC(14,4)  DEFAULT 0,
+  "sot_amt" NUMERIC(14,2)  DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS "shs_det" (
+  "shs_nbr" VARCHAR(8) ,
+  "shs_so" VARCHAR(20)  DEFAULT '',
+  "shs_desc" VARCHAR(20)  DEFAULT '',
+  "shs_type" VARCHAR(20)  DEFAULT '',
+  "shs_amttype" VARCHAR(20)  DEFAULT '',
+  "shs_amt" NUMERIC(14,2)  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "sos_det" (
+  "sos_nbr" VARCHAR(8) ,
+  "sos_desc" VARCHAR(80)  DEFAULT '',
+  "sos_type" VARCHAR(20)  DEFAULT '',
+  "sos_amttype" VARCHAR(20)  DEFAULT '',
+  "sos_amt" NUMERIC(14,2)  DEFAULT 0,
+  "sos_key" VARCHAR(50)  DEFAULT '',
+  "sos_value" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "sod_det" (
+  "sod_nbr" VARCHAR(8) ,
+  "sod_line" INTEGER  DEFAULT 0,
+  "sod_uom" VARCHAR(3)  DEFAULT '',
+  "sod_item" VARCHAR(100)  DEFAULT '',
+  "sod_custitem" VARCHAR(50)  DEFAULT '',
+  "sod_ord_qty" NUMERIC(18,8)  DEFAULT 0,
+  "sod_shipped_qty" NUMERIC(18,8)  DEFAULT 0,
+  "sod_po" VARCHAR(30)  DEFAULT '',
+  "sod_ord_date" DATE DEFAULT NULL,
+  "sod_due_date" DATE DEFAULT NULL,
+  "sod_create_date" DATE DEFAULT NULL,
+  "sod_char1" VARCHAR(30)  DEFAULT '',
+  "sod_char2" VARCHAR(30)  DEFAULT '',
+  "sod_char3" VARCHAR(30)  DEFAULT '',
+  "sod_status" VARCHAR(30)  DEFAULT '',
+  "sod_listprice" NUMERIC(18,8)  DEFAULT 0.0000,
+  "sod_netprice" NUMERIC(18,8)  DEFAULT 0.0000,
+  "sod_disc" NUMERIC(12,2)  DEFAULT 0.00,
+  "sod_taxamt" NUMERIC(18,8)  DEFAULT 0.0000,
+  "sod_taxcode" VARCHAR(10)  DEFAULT '',
+  "sod_desc" VARCHAR(100)  DEFAULT '',
+  "sod_site" VARCHAR(10)  DEFAULT '',
+  "sod_wh" VARCHAR(10)  DEFAULT '',
+  "sod_loc" VARCHAR(20)  DEFAULT '',
+  "sod_all_qty" NUMERIC(18,8)  DEFAULT 0,
+  "sod_bom" VARCHAR(36)  DEFAULT '',
+  "sod_custline" VARCHAR(50)  DEFAULT '',
+  "sod_custuom" VARCHAR(50)  DEFAULT '',
+  "sod_custprice" VARCHAR(50)  DEFAULT '',
+  "sod_edikv" VARCHAR(500)  DEFAULT '',
+  "sod_ship" VARCHAR(8)  DEFAULT '',
+  "sod_upc" VARCHAR(60)  DEFAULT '',
+  "sod_altitem" VARCHAR(60)  DEFAULT '',
+  "sod_altuom" VARCHAR(20)  DEFAULT '',
+  "sod_altprice" NUMERIC(18,8)  DEFAULT 0,
+  "sod_packitem" VARCHAR(60)  DEFAULT '',
+  "sod_packuom" VARCHAR(20)  DEFAULT '',
+  "sod_packprice" NUMERIC(18,8)  DEFAULT 0,
+  "sod_packqty" NUMERIC(18,8)  DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS "idx_sod_det_nbrlineitem" ON "sod_det" ("sod_nbr", "sod_line", "sod_item");
+
+CREATE TABLE IF NOT EXISTS "sod_tax" (
+  "sodt_nbr" VARCHAR(8) ,
+  "sodt_line" INTEGER  DEFAULT 0,
+  "sodt_desc" VARCHAR(20)  DEFAULT '',
+  "sodt_type" VARCHAR(20)  DEFAULT '',
+  "sodt_amttype" VARCHAR(20)  DEFAULT '',
+  "sodt_percent" NUMERIC(14,4)  DEFAULT 0,
+  "sodt_amt" NUMERIC(14,2)  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "srl_mstr" (
+  "srl_so" VARCHAR(30)  DEFAULT '',
+  "srl_po" VARCHAR(30)  DEFAULT '',
+  "srl_line" INTEGER  DEFAULT 0,
+  "srl_item" VARCHAR(36)  DEFAULT '',
+  "srl_ref" VARCHAR(30)  DEFAULT '',
+  "srl_qtyord" NUMERIC(18,8)  DEFAULT 0,
+  "srl_qtyshp" NUMERIC(18,8)  DEFAULT 0,
+  "srl_duedate" DATE DEFAULT NULL,
+  "srl_crtdate" DATE DEFAULT NULL,
+  "srl_rlse" VARCHAR(30)  DEFAULT '',
+  "srl_shid" VARCHAR(30)  DEFAULT '',
+  "srl_type" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "task_det" (
+  "taskd_id" INTEGER  DEFAULT 0,
+  "taskd_owner" VARCHAR(30)  DEFAULT '',
+  "taskd_desc" VARCHAR(200)  DEFAULT '',
+  "taskd_create_date" DATE DEFAULT NULL,
+  "taskd_mod_date" DATE DEFAULT NULL,
+  "taskd_mod_user" VARCHAR(30)  DEFAULT '',
+  "taskd_enabled" BOOLEAN  DEFAULT FALSE,
+  "taskd_sequence" INTEGER  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "tax_mstr" (
+  "tax_code" VARCHAR(10)  DEFAULT '',
+  "tax_desc" VARCHAR(30)  DEFAULT '',
+  "tax_crtdate" DATE DEFAULT NULL,
+  "tax_moddate" DATE DEFAULT NULL,
+  "tax_userid" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "taxd_mstr" (
+  "taxd_id" SERIAL PRIMARY KEY,
+  "taxd_parentcode" VARCHAR(10)  DEFAULT '',
+  "taxd_desc" VARCHAR(30)  DEFAULT '',
+  "taxd_type" VARCHAR(10)  DEFAULT '',
+  "taxd_percent" NUMERIC(11,2)  DEFAULT 0,
+  "taxd_crtdate" DATE DEFAULT NULL,
+  "taxd_moddate" DATE DEFAULT NULL,
+  "taxd_enabled" BOOLEAN  DEFAULT FALSE,
+  "taxd_userid" VARCHAR(30)  DEFAULT '',
+  "taxd_line" VARCHAR(8)  DEFAULT '',
+  "taxd_conditional" VARCHAR(30)  DEFAULT '',
+  "taxd_method" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "task_mstr" (
+  "task_id" INTEGER ,
+  "task_desc" VARCHAR(50)  DEFAULT '',
+  "task_class" VARCHAR(30)  DEFAULT '',
+  "task_creator" VARCHAR(30)  DEFAULT '',
+  "task_date_create" DATE DEFAULT NULL,
+  "task_date_mod" DATE DEFAULT NULL,
+  "task_status" VARCHAR(8)  DEFAULT '',
+  "task_comments" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "time_clock" (
+  "emp_nbr" INTEGER  DEFAULT 0,
+  "indate" DATE DEFAULT NULL,
+  "outdate" DATE DEFAULT NULL,
+  "intime" TIME  DEFAULT '00:00:00',
+  "outtime" TIME  DEFAULT '00:00:00',
+  "dept" VARCHAR(30)  DEFAULT '',
+  "code_id" VARCHAR(2)  DEFAULT '',
+  "intime_adj" TIME  DEFAULT '00:00:00',
+  "outtime_adj" TIME  DEFAULT '00:00:00',
+  "tothrs" NUMERIC(14,2)  DEFAULT 0,
+  "recid" SERIAL PRIMARY KEY,
+  "login" VARCHAR(30)  DEFAULT '',
+  "changed" VARCHAR(40)  DEFAULT '',
+  "user_fld1" VARCHAR(40)  DEFAULT '',
+  "user_fld2" VARCHAR(40)  DEFAULT '',
+  "user_fld3" VARCHAR(40)  DEFAULT '',
+  "comment" VARCHAR(200)  DEFAULT '',
+  "code_orig" VARCHAR(2)  DEFAULT '',
+  "who_changed" VARCHAR(30)  DEFAULT '',
+  "ispaid" BOOLEAN  DEFAULT FALSE,
+  "checknbr" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "tran_mstr" (
+  "tr_id" SERIAL PRIMARY KEY,
+  "tr_site" VARCHAR(10)  DEFAULT '',
+  "tr_item" VARCHAR(100)  DEFAULT '',
+  "tr_qty" NUMERIC(18,8)  DEFAULT 0.00000,
+  "tr_ent_date" DATE DEFAULT NULL,
+  "tr_eff_date" DATE DEFAULT NULL,
+  "tr_userid" VARCHAR(20)  DEFAULT '',
+  "tr_ref" VARCHAR(30)  DEFAULT '',
+  "tr_addrcode" VARCHAR(30)  DEFAULT '',
+  "tr_type" VARCHAR(10)  DEFAULT '',
+  "tr_datetime" TIMESTAMP DEFAULT NULL,
+  "tr_rmks" VARCHAR(200)  DEFAULT '',
+  "tr_nbr" VARCHAR(30)  DEFAULT '',
+  "tr_misc1" VARCHAR(30)  DEFAULT '',
+  "tr_lot" VARCHAR(30)  DEFAULT '',
+  "tr_serial" VARCHAR(30)  DEFAULT '',
+  "tr_program" VARCHAR(50)  DEFAULT '',
+  "tr_amt" NUMERIC(18,8)  DEFAULT 0,
+  "tr_mtl" NUMERIC(18,8)  DEFAULT 0,
+  "tr_lbr" NUMERIC(18,8)  DEFAULT 0,
+  "tr_bdn" NUMERIC(18,8)  DEFAULT 0,
+  "tr_ovh" NUMERIC(18,8)  DEFAULT 0,
+  "tr_out" NUMERIC(18,8)  DEFAULT 0,
+  "tr_batch" VARCHAR(10)  DEFAULT '',
+  "tr_op" VARCHAR(4)  DEFAULT '',
+  "tr_loc" VARCHAR(30)  DEFAULT '',
+  "tr_wh" VARCHAR(30)  DEFAULT '',
+  "tr_expire" DATE DEFAULT NULL,
+  "tr_cc" VARCHAR(10)  DEFAULT '',
+  "tr_wc" VARCHAR(10)  DEFAULT '',
+  "tr_wf" VARCHAR(10)  DEFAULT '',
+  "tr_prodline" VARCHAR(10)  DEFAULT '',
+  "tr_timestamp" TIMESTAMP  DEFAULT CURRENT_TIMESTAMP,
+  "tr_actcell" VARCHAR(10)  DEFAULT '',
+  "tr_export" BOOLEAN  DEFAULT FALSE,
+  "tr_order" VARCHAR(30)  DEFAULT '',
+  "tr_line" INTEGER  DEFAULT 0,
+  "tr_po" VARCHAR(30)  DEFAULT '',
+  "tr_price" NUMERIC(18,8)  DEFAULT 0,
+  "tr_cost" NUMERIC(18,8)  DEFAULT 0,
+  "tr_acct" VARCHAR(12)  DEFAULT '',
+  "tr_terms" VARCHAR(30)  DEFAULT '',
+  "tr_pack" VARCHAR(30) DEFAULT '',
+  "tr_curr" VARCHAR(3) DEFAULT '',
+  "tr_pack_date" DATE DEFAULT NULL,
+  "tr_assy_date" DATE DEFAULT NULL,
+  "tr_uom" VARCHAR(3) DEFAULT NULL,
+  "tr_base_qty" NUMERIC(18,8) DEFAULT 0.00000,
+  "tr_bom" VARCHAR(36)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "pks_mstr" (
+  "pks_id" VARCHAR(50)  DEFAULT '',
+  "pks_desc" VARCHAR(100) DEFAULT '',
+  "pks_type" VARCHAR(10) DEFAULT '',
+  "pks_user" VARCHAR(50) DEFAULT '',
+  "pks_pass" VARCHAR(50) DEFAULT '',
+  "pks_parent" VARCHAR(50) DEFAULT '',
+  "pks_file" VARCHAR(80) DEFAULT '',
+  "pks_storeuser" VARCHAR(50) DEFAULT '',
+  "pks_storepass" VARCHAR(50) DEFAULT '',
+  "pks_expire" VARCHAR(50) DEFAULT '',
+  "pks_create" VARCHAR(50) DEFAULT '',
+  "pks_standard" VARCHAR(50) DEFAULT '',
+  "pks_external" BOOLEAN DEFAULT FALSE,
+  "pks_keyid" VARCHAR(100) DEFAULT '',
+  "pks_site" VARCHAR(100) DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "user_mstr" (
+  "user_id" VARCHAR(10)  DEFAULT '',
+  "user_site" VARCHAR(10) DEFAULT '',
+  "user_lname" VARCHAR(30) DEFAULT '',
+  "user_fname" VARCHAR(30) DEFAULT '',
+  "user_mname" VARCHAR(30) DEFAULT '',
+  "user_passwd" VARCHAR(200) DEFAULT '',
+  "user_status" VARCHAR(1) DEFAULT '',
+  "user_email" VARCHAR(200) DEFAULT '',
+  "user_phone" VARCHAR(15) DEFAULT '',
+  "user_cell" VARCHAR(15) DEFAULT '',
+  "user_root" BOOLEAN  DEFAULT FALSE,
+  "user_rmks" VARCHAR(500)  DEFAULT '',
+  "user_role" VARCHAR(30)  DEFAULT '',
+  "user_allowedsites" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "vd_mstr" (
+  "vd_addr" VARCHAR(30)  DEFAULT '',
+  "vd_site" VARCHAR(10) DEFAULT '',
+  "vd_name" VARCHAR(50) DEFAULT '',
+  "vd_line1" VARCHAR(50) DEFAULT '',
+  "vd_line2" VARCHAR(50) DEFAULT '',
+  "vd_line3" VARCHAR(50) DEFAULT '',
+  "vd_city" VARCHAR(50) DEFAULT '',
+  "vd_state" VARCHAR(3) DEFAULT '',
+  "vd_zip" VARCHAR(15) DEFAULT '',
+  "vd_country" VARCHAR(3) DEFAULT '',
+  "vd_dateadd" DATE DEFAULT NULL,
+  "vd_datemod" DATE DEFAULT NULL,
+  "vd_usermod" VARCHAR(30) DEFAULT '',
+  "vd_group" VARCHAR(30) DEFAULT '',
+  "vd_market" VARCHAR(30) DEFAULT '',
+  "vd_buyer" VARCHAR(30) DEFAULT '',
+  "vd_terms" VARCHAR(30) DEFAULT '',
+  "vd_shipvia" VARCHAR(30) DEFAULT '',
+  "vd_price_code" VARCHAR(30) DEFAULT '',
+  "vd_disc_code" VARCHAR(30) DEFAULT '',
+  "vd_tax_code" VARCHAR(30) DEFAULT '',
+  "vd_ap_acct" VARCHAR(12) DEFAULT '',
+  "vd_ap_cc" VARCHAR(4) DEFAULT '',
+  "vd_remarks" VARCHAR(300) DEFAULT '',
+  "vd_freight_type" VARCHAR(30) DEFAULT '',
+  "vd_bank" VARCHAR(30) DEFAULT '',
+  "vd_curr" VARCHAR(30) DEFAULT '',
+  "vd_misc" VARCHAR(50)  DEFAULT '0',
+  "vd_phone" VARCHAR(15) DEFAULT '',
+  "vd_email" VARCHAR(60) DEFAULT '',
+  "vd_is850export" BOOLEAN  DEFAULT FALSE,
+  "vd_type" VARCHAR(30)  DEFAULT '',
+  "vd_taxid" VARCHAR(50)  DEFAULT '',
+  "vd_taxexempt" BOOLEAN  DEFAULT FALSE,
+  "vd_1099" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "vds_det" (
+  "vds_code" VARCHAR(10)  DEFAULT '',
+  "vds_shipto" VARCHAR(10)  DEFAULT '',
+  "vds_name" VARCHAR(50) DEFAULT '',
+  "vds_line1" VARCHAR(50) DEFAULT '',
+  "vds_line2" VARCHAR(50) DEFAULT '',
+  "vds_line3" VARCHAR(50) DEFAULT '',
+  "vds_city" VARCHAR(50) DEFAULT '',
+  "vds_state" VARCHAR(3) DEFAULT '',
+  "vds_zip" VARCHAR(15) DEFAULT '',
+  "vds_country" VARCHAR(3) DEFAULT '',
+  "vds_contact" VARCHAR(50) DEFAULT '',
+  "vds_phone" VARCHAR(15) DEFAULT '',
+  "vds_email" VARCHAR(100) DEFAULT '',
+  "vds_misc" VARCHAR(50) DEFAULT '',
+  "vds_plantcode" VARCHAR(30)  DEFAULT '',
+  "vds_type" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "vdc_det" (
+  "vdc_id" SERIAL PRIMARY KEY,
+  "vdc_code" VARCHAR(10)  DEFAULT '',
+  "vdc_type" VARCHAR(20)  DEFAULT '',
+  "vdc_name" VARCHAR(50)  DEFAULT '',
+  "vdc_phone" VARCHAR(15)  DEFAULT '',
+  "vdc_fax" VARCHAR(15)  DEFAULT '',
+  "vdc_email" VARCHAR(100)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "vdp_mstr" (
+  "vdp_vend" VARCHAR(10)  DEFAULT '',
+  "vdp_item" VARCHAR(36)  DEFAULT '',
+  "vdp_vitem" VARCHAR(36)  DEFAULT '',
+  "vdp_upc" VARCHAR(50)  DEFAULT '',
+  "vdp_userid" VARCHAR(10)  DEFAULT '',
+  "vdp_misc" VARCHAR(50)  DEFAULT '',
+  "vdp_sku" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "vod_mstr" (
+  "vod_id" INTEGER DEFAULT 0,
+  "vod_rvdid" VARCHAR(8) DEFAULT '',
+  "vod_rvdline" INTEGER DEFAULT 0,
+  "vod_item" VARCHAR(36) DEFAULT '',
+  "vod_qty" NUMERIC(18,8)  DEFAULT 0.00000,
+  "vod_voprice" NUMERIC(18,8)  DEFAULT 0.00000,
+  "vod_date" DATE DEFAULT NULL,
+  "vod_vend" VARCHAR(10) DEFAULT '',
+  "vod_invoice" VARCHAR(30) DEFAULT '',
+  "vod_expense_acct" VARCHAR(12)  DEFAULT '',
+  "vod_expense_cc" VARCHAR(4)  DEFAULT '',
+  "vod_po" VARCHAR(30)  DEFAULT '',
+  "vod_poline" INTEGER DEFAULT 0,
+  "vod_approved" BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "vpr_mstr" (
+  "vpr_desc" VARCHAR(50)  DEFAULT '',
+  "vpr_vend" VARCHAR(30)  DEFAULT '',
+  "vpr_item" VARCHAR(36)  DEFAULT '',
+  "vpr_curr" VARCHAR(3)  DEFAULT '',
+  "vpr_type" VARCHAR(20)  DEFAULT '',
+  "vpr_volume" VARCHAR(500)  DEFAULT '',
+  "vpr_volprice" VARCHAR(500)  DEFAULT '',
+  "vpr_price" NUMERIC(18,8)  DEFAULT 0,
+  "vpr_userid" VARCHAR(10)  DEFAULT '0',
+  "vpr_mod_date" DATE DEFAULT NULL,
+  "vpr_disc" NUMERIC(18,8)  DEFAULT 0,
+  "vpr_uom" VARCHAR(3)  DEFAULT '',
+  "vpr_expire" DATE DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS "wc_mstr" (
+  "wc_cell" VARCHAR(20) ,
+  "wc_desc" VARCHAR(100)  DEFAULT '',
+  "wc_site" VARCHAR(10)  DEFAULT '',
+  "wc_cc" VARCHAR(10)  DEFAULT '',
+  "wc_run_rate" NUMERIC(14,2)  DEFAULT 0,
+  "wc_run_crew" NUMERIC(14,3)  DEFAULT 0,
+  "wc_setup_rate" NUMERIC(14,2)  DEFAULT 0,
+  "wc_setup" NUMERIC(14,3)  DEFAULT 0,
+  "wc_bdn_rate" NUMERIC(14,2)  DEFAULT 0,
+  "wc_remarks" VARCHAR(500)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "wf_mstr" (
+  "wf_id" VARCHAR(30) ,
+  "wf_desc" VARCHAR(100)  DEFAULT '',
+  "wf_site" VARCHAR(10)  DEFAULT '',
+  "wf_op" INTEGER  DEFAULT 0,
+  "wf_assert" BOOLEAN  DEFAULT FALSE,
+  "wf_op_desc" VARCHAR(100)  DEFAULT '',
+  "wf_cell" VARCHAR(20)  DEFAULT '',
+  "wf_setup_hours" NUMERIC(13,5)  DEFAULT 0.00000,
+  "wf_run_hours" NUMERIC(13,5)  DEFAULT 0.00000
+);
+
+CREATE TABLE IF NOT EXISTS "panel_mstr" (
+  "panel_id" VARCHAR(200)  DEFAULT '',
+  "panel_desc" VARCHAR(100)  DEFAULT '',
+  "panel_core" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "uom_mstr" (
+  "uom_id" VARCHAR(3)  DEFAULT '',
+  "uom_desc" VARCHAR(100)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "menu_mstr" (
+  "menu_id" VARCHAR(50) ,
+  "menu_desc" VARCHAR(300)  DEFAULT '',
+  "menu_panel" VARCHAR(200)  DEFAULT '',
+  "menu_type" VARCHAR(50)  DEFAULT '',
+  "menu_navcode" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "menuw_mstr" (
+  "menuw_id" VARCHAR(50) ,
+  "menuw_desc" VARCHAR(300)  DEFAULT '',
+  "menuw_type" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "menu_tree" (
+  "mt_par" VARCHAR(50)  DEFAULT '',
+  "mt_child" VARCHAR(50)  DEFAULT '',
+  "mt_index" INTEGER  DEFAULT 0,
+  "mt_type" VARCHAR(50)  DEFAULT '',
+  "mt_label" VARCHAR(100)  DEFAULT '',
+  "mt_icon" VARCHAR(100)  DEFAULT '',
+  "mt_initvar" VARCHAR(50)  DEFAULT '',
+  "mt_func" VARCHAR(60)  DEFAULT '',
+  "mt_visible" BOOLEAN  DEFAULT FALSE,
+  "mt_enable" BOOLEAN  DEFAULT FALSE
+);
+CREATE TABLE IF NOT EXISTS "shift_mstr" (
+  "shf_id" INTEGER  DEFAULT 0,
+  "shf_desc" VARCHAR(100)  DEFAULT '',
+  "shf_mon_intime" TIME  DEFAULT '00:00:00',
+  "shf_mon_outtime" TIME  DEFAULT '00:00:00',
+  "shf_tue_intime" TIME  DEFAULT '00:00:00',
+  "shf_tue_outtime" TIME  DEFAULT '00:00:00',
+  "shf_wed_intime" TIME  DEFAULT '00:00:00',
+  "shf_wed_outtime" TIME  DEFAULT '00:00:00',
+  "shf_thu_intime" TIME  DEFAULT '00:00:00',
+  "shf_thu_outtime" TIME  DEFAULT '00:00:00',
+  "shf_fri_intime" TIME  DEFAULT '00:00:00',
+  "shf_fri_outtime" TIME  DEFAULT '00:00:00',
+  "shf_sat_intime" TIME  DEFAULT '00:00:00',
+  "shf_sat_outtime" TIME  DEFAULT '00:00:00',
+  "shf_sun_intime" TIME  DEFAULT '00:00:00',
+  "shf_sun_outtime" TIME  DEFAULT '00:00:00'
+);
+
+CREATE TABLE IF NOT EXISTS "clock_code" (
+  "clc_code" VARCHAR(2)  DEFAULT '',
+  "clc_desc" VARCHAR(100)  DEFAULT '',
+  "clc_payable" BOOLEAN  DEFAULT FALSE,
+  "clc_syscode" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "counter" (
+  "counter_name" VARCHAR(30) ,
+  "counter_desc" VARCHAR(100) ,
+  "counter_prefix" VARCHAR(4) ,
+  "counter_from" INTEGER  DEFAULT 0,
+  "counter_to" INTEGER  DEFAULT 0,
+  "counter_id" INTEGER  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "code_mstr" (
+  "code_code" VARCHAR(30)  DEFAULT '',
+  "code_key" VARCHAR(100)  DEFAULT '',
+  "code_value" VARCHAR(100)  DEFAULT '',
+  "code_internal" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "code_freight" (
+  "freight_code" VARCHAR(30)  DEFAULT '',
+  "freight_key" VARCHAR(100)  DEFAULT '',
+  "freight_value" VARCHAR(100)  DEFAULT '',
+  "freight_internal" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "label_zebra" (
+  "lblz_code" VARCHAR(10)  DEFAULT '',
+  "lblz_desc" VARCHAR(100)  DEFAULT '',
+  "lblz_file" VARCHAR(100)  DEFAULT '',
+  "lblz_type" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE "ov_ctrl" (
+  "ov_version" VARCHAR(8) DEFAULT NULL,
+  "ov_dist_dir" VARCHAR(200) DEFAULT NULL,
+  "ov_source_dir" VARCHAR(200) DEFAULT NULL,
+  "ov_login" BOOLEAN  DEFAULT FALSE,
+  "ov_custom" BOOLEAN  DEFAULT FALSE,
+  "ov_bgimage" VARCHAR(200)  DEFAULT '',
+  "ov_rcolor" INTEGER  DEFAULT 0,
+  "ov_gcolor" INTEGER  DEFAULT 0,
+  "ov_bcolor" INTEGER  DEFAULT 0,
+  "ov_fileservertype" VARCHAR(1)  DEFAULT '',
+  "ov_image_directory" VARCHAR(200)  DEFAULT '',
+  "ov_temp_directory" VARCHAR(200)  DEFAULT '',
+  "ov_label_directory" VARCHAR(200)  DEFAULT '',
+  "ov_jasper_directory" VARCHAR(200)  DEFAULT '',
+  "ov_edi_directory" VARCHAR(200)  DEFAULT '',
+  "ov_email_server" VARCHAR(20)  DEFAULT '',
+  "ov_email_from" VARCHAR(80)  DEFAULT '',
+  "ov_smtpauthuser" VARCHAR(50)  DEFAULT '',
+  "ov_smtpauthpass" VARCHAR(50)  DEFAULT '',
+  "ov_varchar" VARCHAR(50)  DEFAULT '',
+  "ov_notes" VARCHAR(2000)  DEFAULT ''
+);
+
+CREATE TABLE "pay_mstr" (
+  "py_id" INTEGER ,
+  "py_site" VARCHAR(10)  DEFAULT '',
+  "py_desc" VARCHAR(50)  DEFAULT '',
+  "py_userid" VARCHAR(30)  DEFAULT '',
+  "py_startdate" DATE DEFAULT NULL,
+  "py_enddate" DATE DEFAULT NULL,
+  "py_paydate" DATE DEFAULT NULL,
+  "py_status" VARCHAR(8)  DEFAULT '',
+  "py_comments" VARCHAR(200)  DEFAULT '',
+  "py_bank" VARCHAR(10)  DEFAULT '',
+  "py_nachasent" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE "pay_det" (
+  "pyd_id" INTEGER ,
+  "pyd_empnbr" INTEGER ,
+  "pyd_emplname" VARCHAR(30)  DEFAULT '',
+  "pyd_empfname" VARCHAR(30)  DEFAULT '',
+  "pyd_empmname" VARCHAR(30)  DEFAULT '',
+  "pyd_empdept" VARCHAR(8)  DEFAULT '',
+  "pyd_empshift" VARCHAR(1)  DEFAULT '',
+  "pyd_emptype" VARCHAR(30)  DEFAULT '',
+  "pyd_payprofile" VARCHAR(30)  DEFAULT '',
+  "pyd_empjobtitle" VARCHAR(30)  DEFAULT '',
+  "pyd_emprate" NUMERIC(14,2)  DEFAULT 0.00,
+  "pyd_empsupervisor" VARCHAR(30)  DEFAULT '',
+  "pyd_status" VARCHAR(8)  DEFAULT '',
+  "pyd_checknbr" VARCHAR(8)  DEFAULT '',
+  "pyd_tothours" NUMERIC(14,2)  DEFAULT 0.00,
+  "pyd_payamt" NUMERIC(14,2)  DEFAULT 0.00,
+  "pyd_paydate" DATE DEFAULT NULL
+);
+
+CREATE TABLE "pay_line" (
+  "pyl_id" INTEGER ,
+  "pyl_profile_line" INTEGER ,
+  "pyl_profile" VARCHAR(10) ,
+  "pyl_empnbr" INTEGER ,
+  "pyl_type" VARCHAR(10)  DEFAULT '',
+  "pyl_code" VARCHAR(10)  DEFAULT '',
+  "pyl_checknbr" VARCHAR(8)  DEFAULT '',
+  "pyl_desc" VARCHAR(70)  DEFAULT '',
+  "pyl_percent" NUMERIC(14,2)  DEFAULT 0.00,
+  "pyl_rate" NUMERIC(14,2)  DEFAULT 0.00,
+  "pyl_hours" NUMERIC(14,2)  DEFAULT 0.00,
+  "pyl_amt" NUMERIC(14,2)  DEFAULT 0.00
+);
+
+CREATE TABLE "pay_profile" (
+  "payp_code" VARCHAR(10)  DEFAULT '',
+  "payp_site" VARCHAR(10)  DEFAULT '',
+  "payp_desc" VARCHAR(30)  DEFAULT '',
+  "payp_crtdate" DATE DEFAULT NULL,
+  "payp_moddate" DATE DEFAULT NULL,
+  "payp_userid" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE "pay_profdet" (
+  "paypd_id" SERIAL PRIMARY KEY,
+  "paypd_parentcode" VARCHAR(10)  DEFAULT '',
+  "paypd_line" INTEGER  DEFAULT 0,
+  "paypd_desc" VARCHAR(30)  DEFAULT '',
+  "paypd_type" VARCHAR(10)  DEFAULT '',
+  "paypd_acct" VARCHAR(12)  DEFAULT '',
+  "paypd_cc" VARCHAR(4)  DEFAULT '',
+  "paypd_amt" NUMERIC(11,2)  DEFAULT 0.00,
+  "paypd_amttype" VARCHAR(10)  DEFAULT '',
+  "paypd_crtdate" DATE DEFAULT NULL,
+  "paypd_moddate" DATE DEFAULT NULL,
+  "paypd_enabled" BOOLEAN  DEFAULT FALSE,
+  "paypd_userid" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE "conv_mstr" (
+  "conv_id" SERIAL PRIMARY KEY,
+  "conv_notes" VARCHAR(50)  DEFAULT '',
+  "conv_type" VARCHAR(20)  DEFAULT '',
+  "conv_fromcode" VARCHAR(20)  DEFAULT '',
+  "conv_tocode" VARCHAR(20)  DEFAULT '',
+  "conv_fromamt" NUMERIC(18,8)  DEFAULT 0,
+  "conv_toamt" NUMERIC(18,8)  DEFAULT 0
+);
+
+CREATE TABLE "web_mstr" (
+  "web_id" VARCHAR(10)  DEFAULT '',
+  "web_desc" VARCHAR(100)  DEFAULT '',
+  "web_url" VARCHAR(200)  DEFAULT '',
+  "web_port" VARCHAR(8)  DEFAULT '',
+  "web_credname" VARCHAR(80)  DEFAULT '',
+  "web_credpass" VARCHAR(80)  DEFAULT '',
+  "web_active" BOOLEAN  DEFAULT FALSE,
+  "web_path" VARCHAR(100)  DEFAULT '',
+  "web_misc1" VARCHAR(100)  DEFAULT '',
+  "web_misc2" VARCHAR(100)  DEFAULT '',
+  "web_misc3" VARCHAR(100)  DEFAULT ''
+);
+
+CREATE TABLE "web_verb" (
+  "wbv_id" VARCHAR(10)  DEFAULT '',
+  "wbv_verb" VARCHAR(10)  DEFAULT '',
+  "wbv_desc" VARCHAR(100)  DEFAULT '',
+  "wbv_path" VARCHAR(100)  DEFAULT '',
+  "wbv_active" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE "dfs_det" (
+  "dfsd_id" VARCHAR(80)  DEFAULT '',
+  "dfsd_segment" VARCHAR(80)  DEFAULT '',
+  "dfsd_parent" VARCHAR(200)  DEFAULT '',
+  "dfsd_loopcount" INTEGER  DEFAULT 0,
+  "dfsd_isgroup" BOOLEAN  DEFAULT FALSE,
+  "dfsd_islandmark" BOOLEAN  DEFAULT FALSE,
+  "dfsd_field" VARCHAR(80)  DEFAULT '',
+  "dfsd_desc" VARCHAR(100)  DEFAULT '',
+  "dfsd_min" INTEGER  DEFAULT 0,
+  "dfsd_max" INTEGER  DEFAULT 0,
+  "dfsd_align" VARCHAR(1)  DEFAULT '',
+  "dfsd_status" VARCHAR(5)  DEFAULT '',
+  "dfsd_type" VARCHAR(1)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "wkf_mstr" (
+  "wkf_id" VARCHAR(30) ,
+  "wkf_desc" VARCHAR(100)  DEFAULT '',
+  "wkf_enabled" BOOLEAN  DEFAULT FALSE,
+  "wkf_site" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "wkf_det" (
+  "wkfd_id" VARCHAR(30) ,
+  "wkfd_action" VARCHAR(100)  DEFAULT '',
+  "wkfd_line" INTEGER  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "wkfd_meta" (
+  "wkfdm_id" VARCHAR(30) ,
+  "wkfdm_line" INTEGER  DEFAULT 0,
+  "wkfdm_key" VARCHAR(100)  DEFAULT '',
+  "wkfdm_value" VARCHAR(100)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "wkf_log" (
+  "wkfl_id" SERIAL PRIMARY KEY,
+  "wkfl_job" VARCHAR(30)  DEFAULT '',
+  "wkfl_desc" VARCHAR(200)  DEFAULT '',
+  "wkfl_ts" TIMESTAMP  DEFAULT CURRENT_TIMESTAMP,
+  "wkfl_ref" VARCHAR(30)  DEFAULT '',
+  "wkfl_status" VARCHAR(10)  DEFAULT '',
+  "wkfl_messg" VARCHAR(200)  DEFAULT '',
+  "wkfl_site" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "wkfd_log" (
+  "wkfdl_id" SERIAL PRIMARY KEY,
+  "wkfdl_parentid" INTEGER  DEFAULT 0,
+  "wkfdl_action" VARCHAR(30)  DEFAULT '',
+  "wkfdl_ts" TIMESTAMP  DEFAULT CURRENT_TIMESTAMP,
+  "wkfdl_ref" VARCHAR(30)  DEFAULT '',
+  "wkfdl_status" VARCHAR(10)  DEFAULT '',
+  "wkfdl_messg" VARCHAR(200)  DEFAULT '',
+  "wkfdl_site" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "as2_meta" (
+  "as2m_id" VARCHAR(30)  DEFAULT '',
+  "as2m_type" VARCHAR(80)  DEFAULT '',
+  "as2m_key" VARCHAR(80)  DEFAULT '',
+  "as2m_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "veh_mstr" (
+  "veh_id" VARCHAR(30)  DEFAULT '',
+  "veh_desc" VARCHAR(100)  DEFAULT '',
+  "veh_type" VARCHAR(80)  DEFAULT '',
+  "veh_subtype" VARCHAR(80)  DEFAULT '',
+  "veh_status" VARCHAR(80)  DEFAULT '',
+  "veh_make" VARCHAR(80)  DEFAULT '',
+  "veh_model" VARCHAR(80)  DEFAULT '',
+  "veh_submodel" VARCHAR(80)  DEFAULT '',
+  "veh_engine" VARCHAR(80)  DEFAULT '',
+  "veh_fueltype" VARCHAR(80)  DEFAULT '',
+  "veh_year" VARCHAR(4)  DEFAULT '',
+  "veh_vin" VARCHAR(80)  DEFAULT '',
+  "veh_rmks" VARCHAR(200)  DEFAULT '',
+  "veh_servicedate" DATE DEFAULT NULL,
+  "veh_servicefreqdays" INTEGER  DEFAULT 0,
+  "veh_servicefreqmiles" INTEGER  DEFAULT 0,
+  "veh_odometer" INTEGER  DEFAULT 0,
+  "veh_odometerdate" DATE DEFAULT NULL,
+  "veh_regnbr" VARCHAR(20)  DEFAULT '',
+  "veh_regdate" DATE DEFAULT NULL,
+  "veh_regtax" NUMERIC(14,2)  DEFAULT 0,
+  "veh_regstate" VARCHAR(20)  DEFAULT '',
+  "veh_weight" INTEGER  DEFAULT 0,
+  "veh_condition" VARCHAR(30)  DEFAULT '',
+  "veh_loc" VARCHAR(30)  DEFAULT '',
+  "veh_misc1" VARCHAR(50)  DEFAULT '',
+  "veh_misc2" VARCHAR(50)  DEFAULT '',
+  "veh_misc3" VARCHAR(50)  DEFAULT '',
+  "veh_inspectdate" DATE DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS "veh_meta" (
+  "vehm_id" VARCHAR(30)  DEFAULT '',
+  "vehm_type" VARCHAR(80)  DEFAULT '',
+  "vehm_key" VARCHAR(80)  DEFAULT '',
+  "vehm_value" VARCHAR(80)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "drv_mstr" (
+  "drv_id" VARCHAR(20)  DEFAULT '',
+  "drv_status" VARCHAR(20)  DEFAULT '',
+  "drv_lname" VARCHAR(80)  DEFAULT '',
+  "drv_fname" VARCHAR(80)  DEFAULT '',
+  "drv_line1" VARCHAR(50)  DEFAULT '',
+  "drv_line2" VARCHAR(50)  DEFAULT '',
+  "drv_city" VARCHAR(50)  DEFAULT '',
+  "drv_state" VARCHAR(50)  DEFAULT '',
+  "drv_zip" VARCHAR(50)  DEFAULT '',
+  "drv_country" VARCHAR(3)  DEFAULT '',
+  "drv_phone" VARCHAR(15)  DEFAULT '',
+  "drv_email" VARCHAR(100)  DEFAULT '',
+  "drv_type" VARCHAR(10)  DEFAULT '',
+  "drv_ap_acct" VARCHAR(12)  DEFAULT '',
+  "drv_ap_cc" VARCHAR(4)  DEFAULT '',
+  "drv_terms" VARCHAR(30)  DEFAULT '',
+  "drv_certificate" VARCHAR(30)  DEFAULT '',
+  "drv_licensenbr" VARCHAR(20)  DEFAULT '',
+  "drv_licenseexpire" DATE DEFAULT NULL,
+  "drv_insurancenbr" VARCHAR(80)  DEFAULT '',
+  "drv_insuranceexpire" DATE DEFAULT NULL,
+  "drv_insurancecarrier" VARCHAR(80)  DEFAULT '',
+  "drv_dhmiles" INTEGER  DEFAULT 0,
+  "drv_rmks" VARCHAR(200)  DEFAULT '',
+  "drv_payrate" NUMERIC(12,5)  DEFAULT 0,
+  "drv_paytype" VARCHAR(12)  DEFAULT '',
+  "drv_hiredate" DATE DEFAULT NULL,
+  "drv_termdate" DATE DEFAULT NULL
+);
+CREATE TABLE IF NOT EXISTS "drv_meta" (
+  "drvm_id" VARCHAR(30)  DEFAULT '',
+  "drvm_type" VARCHAR(80)  DEFAULT '',
+  "drvm_key" VARCHAR(80)  DEFAULT '',
+  "drvm_value" VARCHAR(80)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "brk_mstr" (
+  "brk_id" VARCHAR(20)  DEFAULT '',
+  "brk_status" VARCHAR(20)  DEFAULT '',
+  "brk_name" VARCHAR(80)  DEFAULT '',
+  "brk_line1" VARCHAR(50)  DEFAULT '',
+  "brk_line2" VARCHAR(50)  DEFAULT '',
+  "brk_city" VARCHAR(50)  DEFAULT '',
+  "brk_state" VARCHAR(50)  DEFAULT '',
+  "brk_zip" VARCHAR(50)  DEFAULT '',
+  "brk_country" VARCHAR(3)  DEFAULT '',
+  "brk_phone" VARCHAR(15)  DEFAULT '',
+  "brk_contact" VARCHAR(50)  DEFAULT '',
+  "brk_email" VARCHAR(100)  DEFAULT '',
+  "brk_type" VARCHAR(10)  DEFAULT '',
+  "brk_acct" VARCHAR(12)  DEFAULT '',
+  "brk_cc" VARCHAR(4)  DEFAULT '',
+  "brk_certificate" VARCHAR(30)  DEFAULT '',
+  "brk_payrate" NUMERIC(12,5)  DEFAULT 0,
+  "brk_paytype" VARCHAR(12)  DEFAULT '',
+  "brk_terms" VARCHAR(30)  DEFAULT '',
+  "brk_bank" VARCHAR(30)  DEFAULT '',
+  "brk_taxid" VARCHAR(30)  DEFAULT '',
+  "brk_rmks" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "brk_meta" (
+  "brkm_id" VARCHAR(30)  DEFAULT '',
+  "brkm_type" VARCHAR(80)  DEFAULT '',
+  "brkm_key" VARCHAR(80)  DEFAULT '',
+  "brkm_value" VARCHAR(80)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "frt_ctrl" (
+  "frtc_function" BOOLEAN  DEFAULT FALSE,
+  "frtc_export990" BOOLEAN  DEFAULT FALSE,
+  "frtc_varchar" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "makemodel" (
+  "make" VARCHAR(100)  DEFAULT '',
+  "model" VARCHAR(100)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "cfo_sos" (
+  "cfos_nbr" VARCHAR(8) ,
+  "cfos_revision" INTEGER  DEFAULT 0,
+  "cfos_desc" VARCHAR(80)  DEFAULT '',
+  "cfos_type" VARCHAR(20)  DEFAULT '',
+  "cfos_amttype" VARCHAR(20)  DEFAULT '',
+  "cfos_amt" NUMERIC(14,2)  DEFAULT 0,
+  "cfos_key" VARCHAR(50)  DEFAULT '',
+  "cfos_value" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "cfo_status" (
+  "cfox_nbr" VARCHAR(8) ,
+  "cfox_revision" INTEGER  DEFAULT 0,
+  "cfox_cfonbr" VARCHAR(20)  DEFAULT '',
+  "cfox_ts" TIMESTAMP  DEFAULT CURRENT_TIMESTAMP,
+  "cfox_event" VARCHAR(10)  DEFAULT '',
+  "cfox_eventdesc" VARCHAR(100)  DEFAULT '',
+  "cfox_status" VARCHAR(10)  DEFAULT '',
+  "cfox_statusdesc" VARCHAR(100)  DEFAULT '',
+  "cfox_eventdate" DATE DEFAULT NULL,
+  "cfox_eventtime" VARCHAR(8)  DEFAULT '',
+  "cfox_timezone" VARCHAR(10)  DEFAULT '',
+  "cfox_city" VARCHAR(80)  DEFAULT '',
+  "cfox_state" VARCHAR(10)  DEFAULT '',
+  "cfox_country" VARCHAR(3)  DEFAULT '',
+  "cfox_lat" VARCHAR(20)  DEFAULT '',
+  "cfox_long" VARCHAR(20)  DEFAULT '',
+  "cfox_remarks" VARCHAR(200)  DEFAULT '',
+  "cfox_key" VARCHAR(20)  DEFAULT '',
+  "cfox_ref" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "edi_xcode" (
+  "edix_doctype" VARCHAR(8)  DEFAULT '',
+  "edix_seg" VARCHAR(20)  DEFAULT '',
+  "edix_ele" VARCHAR(3)  DEFAULT '',
+  "edix_code" VARCHAR(30)  DEFAULT '',
+  "edix_value" VARCHAR(80)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "time_zone" (
+  "tz_code" VARCHAR(12)  DEFAULT '',
+  "tz_desc" VARCHAR(200)  DEFAULT '',
+  "tz_utc" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "quo_mstr" (
+  "quo_nbr" VARCHAR(8)  PRIMARY KEY,
+  "quo_cust" VARCHAR(30)  DEFAULT '',
+  "quo_ship" VARCHAR(8)  DEFAULT '',
+  "quo_site" VARCHAR(10)  DEFAULT '',
+  "quo_date" DATE DEFAULT NULL,
+  "quo_expire" DATE DEFAULT NULL,
+  "quo_priceexpire" DATE DEFAULT NULL,
+  "quo_status" VARCHAR(20)  DEFAULT '',
+  "quo_rmks" VARCHAR(200)  DEFAULT '',
+  "quo_ref" VARCHAR(50)  DEFAULT '',
+  "quo_type" VARCHAR(30)  DEFAULT '',
+  "quo_taxcode" VARCHAR(30)  DEFAULT '',
+  "quo_disccode" VARCHAR(30)  DEFAULT '',
+  "quo_groupcode" VARCHAR(30)  DEFAULT '',
+  "quo_curr" VARCHAR(30)  DEFAULT '',
+  "quo_approved" BOOLEAN  DEFAULT FALSE,
+  "quo_approver" VARCHAR(50)  DEFAULT '',
+  "quo_varchar" VARCHAR(80)  DEFAULT '',
+  "quo_terms" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "quo_det" (
+  "quod_nbr" VARCHAR(8) ,
+  "quod_line" INTEGER  DEFAULT 0,
+  "quod_item" VARCHAR(100)  DEFAULT '',
+  "quod_isinv" BOOLEAN  DEFAULT FALSE,
+  "quod_desc" VARCHAR(100)  DEFAULT '',
+  "quod_pricetype" VARCHAR(20)  DEFAULT '',
+  "quod_listprice" NUMERIC(18,8)  DEFAULT 0,
+  "quod_disc" NUMERIC(18,8)  DEFAULT 0,
+  "quod_netprice" NUMERIC(18,8)  DEFAULT 0,
+  "quod_qty" NUMERIC(18,8)  DEFAULT 0,
+  "quod_uom" VARCHAR(3)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "quo_voldet" (
+  "quov_nbr" VARCHAR(8) ,
+  "quov_line" INTEGER  DEFAULT 0,
+  "quov_item" VARCHAR(100)  DEFAULT '',
+  "quov_volqty" NUMERIC(18,8)  DEFAULT 0,
+  "quov_volprice" NUMERIC(18,8)  DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS "quo_meta" (
+  "quom_nbr" VARCHAR(8)  DEFAULT '',
+  "quom_type" VARCHAR(80)  DEFAULT '',
+  "quom_key" VARCHAR(80)  DEFAULT '',
+  "quom_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "quo_sac" (
+  "quos_nbr" VARCHAR(8) ,
+  "quos_desc" VARCHAR(20)  DEFAULT '',
+  "quos_type" VARCHAR(20)  DEFAULT '',
+  "quos_amttype" VARCHAR(20)  DEFAULT '',
+  "quos_amt" NUMERIC(18,8)  DEFAULT 0,
+  "quos_appcode" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "so_meta" (
+  "som_id" VARCHAR(30)  DEFAULT '',
+  "som_type" VARCHAR(80)  DEFAULT '',
+  "som_key" VARCHAR(80)  DEFAULT '',
+  "som_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "sh_meta" (
+  "shm_id" VARCHAR(30)  DEFAULT '',
+  "shm_type" VARCHAR(80)  DEFAULT '',
+  "shm_key" VARCHAR(80)  DEFAULT '',
+  "shm_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "sys_meta" (
+  "sysm_id" VARCHAR(30)  DEFAULT '',
+  "sysm_type" VARCHAR(80)  DEFAULT '',
+  "sysm_key" VARCHAR(80)  DEFAULT '',
+  "sysm_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "hr_meta" (
+  "hrm_id" VARCHAR(30)  DEFAULT '',
+  "hrm_type" VARCHAR(80)  DEFAULT '',
+  "hrm_key" VARCHAR(80)  DEFAULT '',
+  "hrm_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "it_meta" (
+  "itm_id" VARCHAR(30)  DEFAULT '',
+  "itm_type" VARCHAR(80)  DEFAULT '',
+  "itm_key" VARCHAR(80)  DEFAULT '',
+  "itm_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "fin_meta" (
+  "finm_id" VARCHAR(30)  DEFAULT '',
+  "finm_type" VARCHAR(80)  DEFAULT '',
+  "finm_key" VARCHAR(80)  DEFAULT '',
+  "finm_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "inv_meta" (
+  "invm_id" VARCHAR(30)  DEFAULT '',
+  "invm_type" VARCHAR(80)  DEFAULT '',
+  "invm_key" VARCHAR(80)  DEFAULT '',
+  "invm_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "plan_meta" (
+  "plam_id" VARCHAR(30)  DEFAULT '',
+  "plam_type" VARCHAR(80)  DEFAULT '',
+  "plam_key" VARCHAR(80)  DEFAULT '',
+  "plam_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "bill_mstr" (
+  "bill_nbr" VARCHAR(8)  PRIMARY KEY,
+  "bill_cust" VARCHAR(30)  DEFAULT '',
+  "bill_site" VARCHAR(10)  DEFAULT '',
+  "bill_servicedate" DATE DEFAULT NULL,
+  "bill_billingdate" DATE DEFAULT NULL,
+  "bill_termdate" DATE DEFAULT NULL,
+  "bill_lastbilldate" DATE DEFAULT NULL,
+  "bill_nextbilldate" DATE DEFAULT NULL,
+  "bill_acctstatus" VARCHAR(20)  DEFAULT '',
+  "bill_orderstatus" VARCHAR(20)  DEFAULT '',
+  "bill_rmks" VARCHAR(200)  DEFAULT '',
+  "bill_ref" VARCHAR(50)  DEFAULT '',
+  "bill_type" VARCHAR(30)  DEFAULT '',
+  "bill_servicetype" VARCHAR(30)  DEFAULT '',
+  "bill_subtype" VARCHAR(30)  DEFAULT '',
+  "bill_billingtype" VARCHAR(30)  DEFAULT '',
+  "bill_frequencytype" VARCHAR(30)  DEFAULT '',
+  "bill_group" VARCHAR(30)  DEFAULT '',
+  "bill_category" VARCHAR(30)  DEFAULT '',
+  "bill_terms" VARCHAR(10)  DEFAULT '',
+  "bill_autobill" BOOLEAN  DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS "bill_det" (
+  "billd_nbr" VARCHAR(8) ,
+  "billd_line" INTEGER  DEFAULT 0,
+  "billd_item" VARCHAR(100)  DEFAULT '',
+  "billd_isinv" BOOLEAN  DEFAULT FALSE,
+  "billd_desc" VARCHAR(300)  DEFAULT '',
+  "billd_pricetype" VARCHAR(20)  DEFAULT '',
+  "billd_listprice" NUMERIC(18,8)  DEFAULT 0,
+  "billd_disc" NUMERIC(18,8)  DEFAULT 0,
+  "billd_netprice" NUMERIC(18,8)  DEFAULT 0,
+  "billd_qty" NUMERIC(18,8)  DEFAULT 0,
+  "billd_uom" VARCHAR(3)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "bill_meta" (
+  "billm_nbr" VARCHAR(8)  DEFAULT '',
+  "billm_type" VARCHAR(80)  DEFAULT '',
+  "billm_key" VARCHAR(80)  DEFAULT '',
+  "billm_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "bill_sac" (
+  "bills_nbr" VARCHAR(8) ,
+  "bills_desc" VARCHAR(20)  DEFAULT '',
+  "bills_type" VARCHAR(20)  DEFAULT '',
+  "bills_amttype" VARCHAR(20)  DEFAULT '',
+  "bills_amt" NUMERIC(18,8)  DEFAULT 0,
+  "bills_appcode" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "bill_tran" (
+  "billt_id" SERIAL PRIMARY KEY,
+  "billt_nbr" VARCHAR(8) ,
+  "billt_invoice" VARCHAR(8)  DEFAULT '',
+  "billt_amt" NUMERIC(18,8)  DEFAULT 0,
+  "billt_invdate" DATE DEFAULT NULL,
+  "billt_billingtype" VARCHAR(30)  DEFAULT '',
+  "billt_frequencytype" VARCHAR(30)  DEFAULT '',
+  "billt_servicedate" DATE DEFAULT NULL,
+  "billt_billingdate" DATE DEFAULT NULL,
+  "billt_usage" VARCHAR(200)  DEFAULT '',
+  "billt_qty" NUMERIC(18,8)  DEFAULT 0,
+  "billt_startdate" DATE DEFAULT NULL,
+  "billt_enddate" DATE DEFAULT NULL,
+  "billt_remarks" VARCHAR(500)  DEFAULT '',
+  "billt_status" VARCHAR(30)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "bill_log" (
+  "billl_id" SERIAL PRIMARY KEY,
+  "billl_nbr" VARCHAR(8)  DEFAULT '',
+  "billl_type" VARCHAR(20)  DEFAULT '',
+  "billl_messg" VARCHAR(500)  DEFAULT '',
+  "billl_userid" VARCHAR(10)  DEFAULT '',
+  "billl_date" VARCHAR(10)  DEFAULT '',
+  "billl_time" VARCHAR(6)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "inb_mstr" (
+  "inb_item" VARCHAR(36)  DEFAULT '',
+  "inb_per" INTEGER  DEFAULT 0,
+  "inb_year" INTEGER  DEFAULT 0,
+  "inb_amt" NUMERIC(15,2)  DEFAULT 0.00,
+  "inb_site" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "prb_mstr" (
+  "prb_item" VARCHAR(36)  DEFAULT '',
+  "prb_per" INTEGER  DEFAULT 0,
+  "prb_year" INTEGER  DEFAULT 0,
+  "prb_amt" NUMERIC(15,2)  DEFAULT 0.00,
+  "prb_site" VARCHAR(10)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "usr_log" (
+  "usrl_userid" VARCHAR(36)  DEFAULT '',
+  "usrl_date" VARCHAR(10)  DEFAULT '',
+  "usrl_time" VARCHAR(6)  DEFAULT '',
+  "usrl_host" VARCHAR(20)  DEFAULT '',
+  "usrl_ref" VARCHAR(80)  DEFAULT '',
+  "usrl_messg" VARCHAR(80)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "usr_meta" (
+  "usrm_id" VARCHAR(30)  DEFAULT '',
+  "usrm_type" VARCHAR(80)  DEFAULT '',
+  "usrm_key" VARCHAR(80)  DEFAULT '',
+  "usrm_value" VARCHAR(200)  DEFAULT '',
+  "usrm_ref" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "edi_meta" (
+  "edim_id" VARCHAR(30)  DEFAULT '',
+  "edim_type" VARCHAR(80)  DEFAULT '',
+  "edim_key" VARCHAR(80)  DEFAULT '',
+  "edim_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "so_chg" (
+  "soc_id" VARCHAR(30)  DEFAULT '',
+  "soc_po" VARCHAR(50)  DEFAULT '',
+  "soc_type" VARCHAR(80)  DEFAULT '',
+  "soc_chgdate" DATE DEFAULT NULL,
+  "soc_duedate" DATE DEFAULT NULL,
+  "soc_billto" VARCHAR(200)  DEFAULT '',
+  "soc_shipto" VARCHAR(200)  DEFAULT '',
+  "soc_ref" VARCHAR(80)  DEFAULT '',
+  "soc_shipvia" VARCHAR(80)  DEFAULT '',
+  "soc_remarks" VARCHAR(500)  DEFAULT '',
+  "soc_misc1" VARCHAR(80)  DEFAULT '',
+  "soc_misc2" VARCHAR(80)  DEFAULT '',
+  "soc_misc3" VARCHAR(80)  DEFAULT '',
+  "soc_status" VARCHAR(10)  DEFAULT '',
+  "soc_userid" VARCHAR(30)  DEFAULT '',
+  "soc_applydate" DATE DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS "sod_chg" (
+  "sodc_id" VARCHAR(30)  DEFAULT '',
+  "sodc_po" VARCHAR(50)  DEFAULT '',
+  "sodc_line" INTEGER  DEFAULT 0,
+  "sodc_type" VARCHAR(80)  DEFAULT '',
+  "sodc_item" VARCHAR(80)  DEFAULT '',
+  "sodc_custitem" VARCHAR(80)  DEFAULT '',
+  "sodc_qty" NUMERIC(18,8)  DEFAULT 0,
+  "sodc_price" NUMERIC(18,8)  DEFAULT 0,
+  "sodc_duedate" DATE DEFAULT NULL,
+  "sodc_misc" VARCHAR(200)  DEFAULT '',
+  "sodc_change" VARCHAR(50)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "tax_meta" (
+  "taxm_id" VARCHAR(30)  DEFAULT '',
+  "taxm_type" VARCHAR(80)  DEFAULT '',
+  "taxm_key" VARCHAR(80)  DEFAULT '',
+  "taxm_value" VARCHAR(200)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "txt_meta" (
+  "txt_id" VARCHAR(30)  DEFAULT '',
+  "txt_type" VARCHAR(80)  DEFAULT '',
+  "txt_key" VARCHAR(80)  DEFAULT '',
+  "txt_value" VARCHAR(2000)  DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS "slsp_mstr" (
+  "slsp_id" VARCHAR(10)  DEFAULT '',
+  "slsp_name" VARCHAR(80)  DEFAULT '',
+  "slsp_line1" VARCHAR(80)  DEFAULT '',
+  "slsp_line2" VARCHAR(80)  DEFAULT '',
+  "slsp_city" VARCHAR(50)  DEFAULT '',
+  "slsp_state" VARCHAR(3)  DEFAULT '',
+  "slsp_zip" VARCHAR(15)  DEFAULT '',
+  "slsp_phone" VARCHAR(20)  DEFAULT '',
+  "slsp_email" VARCHAR(100)  DEFAULT '',
+  "slsp_company" VARCHAR(100)  DEFAULT '',
+  "slsp_active" BOOLEAN  DEFAULT FALSE,
+  "slsp_rate" NUMERIC(18,4)  DEFAULT 0
+);
+

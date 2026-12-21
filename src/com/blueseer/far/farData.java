@@ -576,7 +576,7 @@ public class farData {
     
     
     // misc functions
-    public static String getFarRptPickerData(String[] keys) {
+    public static String getFarRptPickerDataOld(String[] keys) {
         JSONArray jsonarray = new JSONArray();
         try {
             Connection con = null;
@@ -784,7 +784,211 @@ public class farData {
         }
         return jsonarray.toString(); 
     }
-        
+       
+    public static String getFarRptPickerData(String[] keys) {
+    JSONArray jsonarray = new JSONArray();
+    boolean isSqlite = "sqlite".equals(bsmf.MainFrame.dbtype);
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass)) {
+
+        switch (keys[0]) {
+            case "AREntriesByCust": {
+                String sql = "SELECT ar_id, ar_cust, cm_name, ar_type, "
+                        + "ar_ref, ar_nbr, ar_effdate, ar_invdate, ar_duedate, ar_curr, ar_amt, ar_base_amt, ar_open_amt, "
+                        + "CASE WHEN ar_status = 'c' THEN 'closed' ELSE 'open' END AS status, "
+                        + "ar_acct "
+                        + "FROM ar_mstr INNER JOIN cm_mstr ON cm_code = ar_cust "
+                        + "WHERE ar_cust >= ? AND ar_cust <= ?";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setString(1, keys[1]);
+                    ps.setString(2, keys[2]);
+                    try (ResultSet res = ps.executeQuery()) {
+                        while (res.next()) {
+                            JSONArray rowArray = new JSONArray();
+                            rowArray.put(res.getString("ar_cust"));
+                            rowArray.put(res.getString("cm_name"));
+                            rowArray.put(res.getString("ar_type"));
+                            rowArray.put(res.getString("ar_ref"));
+                            rowArray.put(res.getString("ar_nbr"));
+                            rowArray.put(res.getString("ar_effdate"));
+                            rowArray.put(res.getString("ar_duedate"));
+                            rowArray.put(res.getString("ar_curr"));
+                            rowArray.put(currformat(res.getString("ar_amt")));
+                            rowArray.put(currformat(res.getString("ar_open_amt")));
+                            rowArray.put(res.getString("status"));
+                            jsonarray.put(rowArray);
+                        }
+                    }
+                }
+                break;
+            }
+
+            case "AREntriesByDate": {
+                String sql = "SELECT ar_id, ar_cust, cm_name, ar_type, "
+                        + "ar_ref, ar_nbr, ar_effdate, ar_invdate, ar_duedate, ar_curr, ar_amt, ar_base_amt, ar_open_amt, "
+                        + "CASE WHEN ar_status = 'c' THEN 'closed' ELSE 'open' END AS status, "
+                        + "ar_acct "
+                        + "FROM ar_mstr INNER JOIN cm_mstr ON cm_code = ar_cust "
+                        + "WHERE ar_effdate >= ? AND ar_effdate <= ?";
+
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setString(1, keys[1]);
+                    ps.setString(2, keys[2]);
+                    try (ResultSet res = ps.executeQuery()) {
+                        while (res.next()) {
+                            JSONArray rowArray = new JSONArray();
+                            rowArray.put(res.getString("ar_cust"));
+                            rowArray.put(res.getString("cm_name"));
+                            rowArray.put(res.getString("ar_type"));
+                            rowArray.put(res.getString("ar_ref"));
+                            rowArray.put(res.getString("ar_nbr"));
+                            rowArray.put(res.getString("ar_effdate"));
+                            rowArray.put(res.getString("ar_duedate"));
+                            rowArray.put(res.getString("ar_curr"));
+                            rowArray.put(currformat(res.getString("ar_amt")));
+                            rowArray.put(currformat(res.getString("ar_open_amt")));
+                            rowArray.put(res.getString("status"));
+                            jsonarray.put(rowArray);
+                        }
+                    }
+                }
+                break;
+            }
+
+            case "ARAgingByCust": {
+                String sql = isSqlite
+                        ? "SELECT ar_cust, cm_name, "
+                            + "sum(case when ar_duedate > date() then ar_open_amt else 0 end) as '0', "
+                            + "sum(case when ar_duedate <= date() and ar_duedate > date() - date(date(), '+30 day') then ar_open_amt else 0 end) as '30', "
+                            + "sum(case when ar_duedate <= date() - date(date(), '+30 day') and ar_duedate > date(date(), '+60 day') then ar_open_amt else 0 end) as '60', "
+                            + "sum(case when ar_duedate <= date() - date(date(), '+60 day') and ar_duedate > date(date(), '+90 day') then ar_open_amt else 0 end) as '90', "
+                            + "sum(case when ar_duedate <= date() - date(date(), '+90 day') then ar_open_amt else 0 end) as '90p' "
+                            + "FROM ar_mstr INNER JOIN cm_mstr ON cm_code = ar_cust "
+                            + "WHERE ar_cust = ? AND ar_status = 'o' "
+                            + "GROUP BY ar_cust, cm_name ORDER BY ar_cust"
+                        : "SELECT ar_cust, cm_name, "
+                            + "sum(case when ar_duedate > curdate() then ar_open_amt else 0 end) as '0', "
+                            + "sum(case when ar_duedate <= curdate() and ar_duedate > curdate() - interval 30 day then ar_open_amt else 0 end) as '30', "
+                            + "sum(case when ar_duedate <= curdate() - interval 30 day and ar_duedate > curdate() - interval 60 day then ar_open_amt else 0 end) as '60', "
+                            + "sum(case when ar_duedate <= curdate() - interval 60 day and ar_duedate > curdate() - interval 90 day then ar_open_amt else 0 end) as '90', "
+                            + "sum(case when ar_duedate <= curdate() - interval 90 day then ar_open_amt else 0 end) as '90p' "
+                            + "FROM ar_mstr INNER JOIN cm_mstr ON cm_code = ar_cust "
+                            + "WHERE ar_cust = ? AND ar_status = 'o' "
+                            + "GROUP BY ar_cust, cm_name ORDER BY ar_cust";
+
+                ArrayList<String> custs = cusData.getcustmstrlistBetween(keys[1], keys[2]);
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    for (String cust : custs) {
+                        ps.setString(1, cust);
+                        try (ResultSet res = ps.executeQuery()) {
+                            while (res.next()) {
+                                JSONArray rowArray = new JSONArray();
+                                rowArray.put(res.getString("ar_cust"));
+                                rowArray.put(res.getString("cm_name"));
+                                rowArray.put(currformat(res.getString("0")));
+                                rowArray.put(currformat(res.getString("30")));
+                                rowArray.put(currformat(res.getString("60")));
+                                rowArray.put(currformat(res.getString("90")));
+                                rowArray.put(currformat(res.getString("90p")));
+                                jsonarray.put(rowArray);
+                            }
+                        }
+                    }
+                }
+                break;
+            }
+
+            case "ARAgingDetailByCust": {
+                String sql = isSqlite
+                        ? "SELECT cm_name, ar_cust, ar_rmks, ar_ref, ar_type, ar_nbr, ar_effdate, ar_duedate, "
+                            + "case when ar_duedate > date() then ar_open_amt else 0 end as '0', "
+                            + "case when ar_duedate <= date() and ar_duedate > date() - date(date(), '+30 day') then ar_open_amt else 0 end as '30', "
+                            + "case when ar_duedate <= date() - date(date(), '+30 day') and ar_duedate > date(date(), '+60 day') then ar_open_amt else 0 end as '60', "
+                            + "case when ar_duedate <= date() - date(date(), '+60 day') and ar_duedate > date(date(), '+90 day') then ar_open_amt else 0 end as '90', "
+                            + "case when ar_duedate <= date() - date(date(), '+90 day') then ar_open_amt else 0 end as '90p' "
+                            + "FROM ar_mstr INNER JOIN cm_mstr ON cm_code = ar_cust "
+                            + "WHERE ar_cust = ? AND ar_status = 'o' "
+                            + "ORDER BY ar_cust, ar_nbr"
+                        : "SELECT cm_name, ar_cust, ar_rmks, ar_ref, ar_type, ar_nbr, ar_effdate, ar_duedate, "
+                            + "case when ar_duedate > curdate() then ar_open_amt else 0 end as '0', "
+                            + "case when ar_duedate <= curdate() and ar_duedate > curdate() - interval 30 day then ar_open_amt else 0 end as '30', "
+                            + "case when ar_duedate <= curdate() - interval 30 day and ar_duedate > curdate() - interval 60 day then ar_open_amt else 0 end as '60', "
+                            + "case when ar_duedate <= curdate() - interval 60 day and ar_duedate > curdate() - interval 90 day then ar_open_amt else 0 end as '90', "
+                            + "case when ar_duedate <= curdate() - interval 90 day then ar_open_amt else 0 end as '90p' "
+                            + "FROM ar_mstr INNER JOIN cm_mstr ON cm_code = ar_cust "
+                            + "WHERE ar_cust = ? AND ar_status = 'o' "
+                            + "ORDER BY ar_cust, ar_nbr";
+
+                ArrayList<String> custs = cusData.getcustmstrlistBetween(keys[1], keys[2]);
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    for (String cust : custs) {
+                        ps.setString(1, cust);
+                        try (ResultSet res = ps.executeQuery()) {
+                            while (res.next()) {
+                                JSONArray rowArray = new JSONArray();
+                                rowArray.put(res.getString("ar_cust"));
+                                rowArray.put(res.getString("cm_name"));
+                                rowArray.put(res.getString("ar_nbr"));
+                                rowArray.put(res.getString("ar_ref"));
+                                rowArray.put(res.getString("ar_effdate"));
+                                rowArray.put(res.getString("ar_duedate"));
+                                rowArray.put(currformat(res.getString("0")));
+                                rowArray.put(currformat(res.getString("30")));
+                                rowArray.put(currformat(res.getString("60")));
+                                rowArray.put(currformat(res.getString("90")));
+                                rowArray.put(currformat(res.getString("90p")));
+                                jsonarray.put(rowArray);
+                            }
+                        }
+                    }
+                }
+                break;
+            }
+
+            case "ARPaymentsByCustDate": {
+                String sql = "SELECT a.ar_cust, cm_name, b.ar_ref AS 'b.ar_ref', b.ar_duedate AS 'b.ar_duedate', "
+                        + "a.ar_nbr, a.ar_ref, ard_ref, a.ar_type, a.ar_effdate, a.ar_amt, ard_amt "
+                        + "FROM ar_mstr a "
+                        + "INNER JOIN ard_mstr ON ard_nbr = a.ar_nbr "
+                        + "INNER JOIN ar_mstr b ON b.ar_nbr = ard_ref AND b.ar_type = 'I' "
+                        + "INNER JOIN cm_mstr ON cm_code = a.ar_cust "
+                        + "WHERE a.ar_cust = ? AND a.ar_type = 'P' "
+                        + "AND a.ar_effdate >= ? AND a.ar_effdate <= ? "
+                        + "ORDER BY a.ar_effdate DESC";
+
+                        ArrayList<String> custs = cusData.getcustmstrlistBetween(keys[1], keys[2]);
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setString(2, keys[1]);
+                    ps.setString(3, keys[2]);
+                    for (String cust : custs) {
+                    ps.setString(1, cust);
+                        try (ResultSet res = ps.executeQuery()) {
+                            while (res.next()) {
+                            JSONArray rowArray = new JSONArray();
+                            rowArray.put(res.getString("ar_cust"));
+                            rowArray.put(res.getString("cm_name"));
+                            rowArray.put(res.getString("ard_ref"));
+                            rowArray.put(res.getString("b.ar_ref"));
+                            rowArray.put(res.getString("ar_type"));
+                            rowArray.put(res.getString("ar_ref"));
+                            rowArray.put(currformat(res.getString("ard_amt")));
+                            rowArray.put(currformat(res.getString("ar_amt")));
+                            jsonarray.put(rowArray);
+                            }
+                        }
+                    }
+                }
+            break;
+            }
+        }
+    } catch (Exception e) {
+    MainFrame.bslog(e);
+    }
+    return jsonarray.toString();
+    }
+    
+    
     public static String getARAgingView(String[] keys) {
          
          String sql;
@@ -1205,15 +1409,7 @@ public class farData {
            
     }
     
-    public static void _updateCustLastOrderDate(String cust, Connection bscon) throws SQLException 
-    
-    
-    
-    
-    
-    
-    
-    {
+    public static void _updateCustLastOrderDate(String cust, Connection bscon) throws SQLException  {
            
         try (Statement st = bscon.createStatement()) {
             String today = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));

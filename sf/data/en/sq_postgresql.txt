@@ -1,0 +1,6 @@
+\copy panel_mstr FROM 'panelmstr.csv' WITH (FORMAT csv, HEADER false, NULL '' )
+\copy menu_mstr FROM 'menumstr.csv' WITH (FORMAT csv, HEADER false, NULL '' )
+\copy menu_tree FROM 'menutree.csv' WITH (FORMAT csv, HEADER false, NULL '' )
+\copy ov_mstr FROM 'ovmstr.csv' WITH (FORMAT csv, HEADER false, NULL '' )
+\copy ov_ctrl FROM 'ovctrl.csv' WITH (FORMAT csv, HEADER false, NULL '' )
+\copy user_mstr FROM 'usrmstr.csv' WITH (FORMAT csv, HEADER false, NULL '' )
