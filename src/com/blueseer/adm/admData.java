@@ -29,7 +29,6 @@ import bsmf.MainFrame;
 import static bsmf.MainFrame.bslog;
 import static bsmf.MainFrame.db;
 import static bsmf.MainFrame.ds;
-import static bsmf.MainFrame.isSSHConnected;
 import static bsmf.MainFrame.pass;
 import static bsmf.MainFrame.url;
 import static bsmf.MainFrame.user;
@@ -3032,7 +3031,7 @@ public class admData {
             }
             
             
-            res = st.executeQuery("select case when p.perm_menu is not null then '1' else '0' end as 'hasaccess', perm_user, mt_par, mt_child, mt_type, mt_label, mt_icon, mt_initvar, mt_func, mt_visible, mt_enable, menu_navcode from menu_tree " +
+            res = st.executeQuery("select case when p.perm_menu is not null then '1' else '0' end as hasaccess, perm_user, mt_par, mt_child, mt_type, mt_label, mt_icon, mt_initvar, mt_func, mt_visible, mt_enable, menu_navcode from menu_tree " +
                         " inner join menu_mstr on menu_id = mt_child " +
                         " left outer join perm_mstr p on perm_menu = mt_child and perm_user = " + "'" + userid + "'" +
                         " where mt_visible = '1' " + 
@@ -3090,11 +3089,11 @@ public class admData {
                 }      
             
                
-            res = st.executeQuery("SELECT ov_currency FROM ov_mstr" + ";");
+            res = st.executeQuery("SELECT ov_currency FROM ov_mstr;");
                 while (res.next()) {
                 String[] s = new String[2];
                 s[0] = "iscurrencyset";     
-                     if (res.getString("ov_currency").isBlank()) {
+                     if (res.getString("ov_currency") == null || res.getString("ov_currency").isBlank()) {
                          s[1] = "0";
                      } else {
                          s[1] = "1";

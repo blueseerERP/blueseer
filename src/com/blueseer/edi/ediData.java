@@ -5090,265 +5090,178 @@ public class ediData {
     }
     
     public static String getAPILogView(String apiid, String site, String fromdate, String todate) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            
-            try{
-                if (apiid.isEmpty()) {
-                    res = st.executeQuery("SELECT * FROM api_log  " +
-                    " where apil_datetime >= " + "'" + fromdate + "000000" + "'" +
-                    " AND apil_datetime <= " + "'" + todate  + "235959" + "'" +
-                    " AND apil_site = " + "'" + site + "'" +         
-                    " order by apil_logid desc ;" ) ;
-                    } else {
-                    res = st.executeQuery("SELECT * FROM api_log  " +
-                    " where apil_id = " + "'" + apiid + "'" +     
-                    " AND apil_datetime >= " + "'" + fromdate + "000000" + "'" +
-                    " AND apil_datetime <= " + "'" + todate  + "235959" + "'" +
-                    " AND apil_site = " + "'" + site + "'" +        
-                    " order by apil_logid desc ;" ) ;    
-                    }
-                
-                 
-                    while (res.next()) {
-                        
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put("detail");
-                        rowArray.put(res.getString("apil_logid"));
-                        rowArray.put(res.getString("apil_id"));
-                        rowArray.put(res.getString("apil_method"));
-                        rowArray.put(res.getString("apil_ts"));
-                        rowArray.put(res.getString("apil_error"));
-                        rowArray.put(res.getString("apil_file"));
-                        rowArray.put(res.getString("apil_status"));
-                        jsonarray.put(rowArray);
-                    }
-           }
-            catch (SQLException s){
-                 MainFrame.bslog(s);
-             } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
+    JSONArray jsonarray = new JSONArray();
+    boolean hasApiId = apiid != null && !apiid.isEmpty();
+
+    String sql = "SELECT * FROM api_log WHERE " +
+                 (hasApiId ? "apil_id = ? AND " : "") +
+                 "apil_datetime >= ? AND apil_datetime <= ? AND apil_site = ? " +
+                 "ORDER BY apil_logid DESC";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        int paramIndex = 1;
+        if (hasApiId) {
+            ps.setString(paramIndex++, apiid);
+        }
+        ps.setString(paramIndex++, fromdate + "000000");
+        ps.setString(paramIndex++, todate + "235959");
+        ps.setString(paramIndex++, site);
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                JSONArray rowArray = new JSONArray();
+                rowArray.put("detail");
+                rowArray.put(res.getString("apil_logid"));
+                rowArray.put(res.getString("apil_id"));
+                rowArray.put(res.getString("apil_method"));
+                rowArray.put(res.getString("apil_ts"));
+                rowArray.put(res.getString("apil_error"));
+                rowArray.put(res.getString("apil_file"));
+                rowArray.put(res.getString("apil_status"));
+                jsonarray.put(rowArray);
             }
         }
-        catch (Exception e){
-            MainFrame.bslog(e);
-            
-        }
-       return jsonarray.toString(); 
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
     }
-    
+
+    return jsonarray.toString();
+}
+
     public static String getAPIBrowseView(String search, String ddtype) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            
-            try{
-                if (ddtype.equals("URL")) {    
-                    res = st.executeQuery("select * " +
-                         " from api_mstr where " +
-                     " api_url like " + "'%" + search + "%'" + 
-                     " order by api_id ;");
-                } else {
-                    res = st.executeQuery("select * " +
-                         " from api_mstr where " +
-                     " api_desc like " + "'%" + search + "%'" + 
-                     " order by api_id ;");   
-                }
-                
-                 
-                    while (res.next()) {
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put("select");
-                        rowArray.put("detail");
-                        rowArray.put(res.getString("api_id"));
-                        rowArray.put(res.getString("api_desc"));
-                        rowArray.put(res.getString("api_class"));
-                        rowArray.put(res.getString("api_url"));
-                        rowArray.put(res.getString("api_port"));
-                        rowArray.put(res.getString("api_path"));
-                        rowArray.put(res.getString("api_protocol"));
-                        jsonarray.put(rowArray);
-                    }
-           }
-            catch (SQLException s){
-                 MainFrame.bslog(s);
-             } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
-            }
-        }
-        catch (Exception e){
-            MainFrame.bslog(e);
-            
-        }
-       return jsonarray.toString(); 
-    }
+    JSONArray jsonarray = new JSONArray();
     
+    // Safely determine the target column to prevent SQL injection
+    String column = "URL".equals(ddtype) ? "api_url" : "api_desc";
+    String sql = "SELECT * FROM api_mstr WHERE " + column + " LIKE ? ORDER BY api_id";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        // Wrap the search term with wildcards inside the parameter binding
+        ps.setString(1, "%" + (search != null ? search : "") + "%");
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                JSONArray rowArray = new JSONArray();
+                rowArray.put("select");
+                rowArray.put("detail");
+                rowArray.put(res.getString("api_id"));
+                rowArray.put(res.getString("api_desc"));
+                rowArray.put(res.getString("api_class"));
+                rowArray.put(res.getString("api_url"));
+                rowArray.put(res.getString("api_port"));
+                rowArray.put(res.getString("api_path"));
+                rowArray.put(res.getString("api_protocol"));
+                jsonarray.put(rowArray);
+            }
+        }
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
+    }
+
+    return jsonarray.toString();
+}
+
     public static String getAPIBrowseDetView(String apid) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            
-            try{
-                res = st.executeQuery("select * " +
-                        " from api_det " +
-                        " where apid_id = " + "'" + apid + "'" + ";");
-                
-                    while (res.next()) {
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put(res.getString("apid_id"));
-                        rowArray.put(res.getString("apid_method"));
-                        rowArray.put(res.getString("apid_seq"));
-                        rowArray.put(res.getString("apid_verb"));
-                        rowArray.put(res.getString("apid_type"));
-                        rowArray.put(res.getString("apid_key"));
-                        rowArray.put(res.getString("apid_value"));
-                        rowArray.put(res.getString("apid_source"));
-                        rowArray.put(res.getString("apid_destination"));
-                        rowArray.put(res.getString("apid_enabled"));
-                        jsonarray.put(rowArray);
-                    }
-           }
-            catch (SQLException s){
-                 MainFrame.bslog(s);
-             } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
+    JSONArray jsonarray = new JSONArray();
+    String sql = "SELECT * FROM api_det WHERE apid_id = ?";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, apid);
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                JSONArray rowArray = new JSONArray();
+                rowArray.put(res.getString("apid_id"));
+                rowArray.put(res.getString("apid_method"));
+                rowArray.put(res.getString("apid_seq"));
+                rowArray.put(res.getString("apid_verb"));
+                rowArray.put(res.getString("apid_type"));
+                rowArray.put(res.getString("apid_key"));
+                rowArray.put(res.getString("apid_value"));
+                rowArray.put(res.getString("apid_source"));
+                rowArray.put(res.getString("apid_destination"));
+                rowArray.put(res.getString("apid_enabled"));
+                jsonarray.put(rowArray);
             }
         }
-        catch (Exception e){
-            MainFrame.bslog(e);
-            
-        }
-       return jsonarray.toString(); 
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
     }
-    
+
+    return jsonarray.toString();
+}
+
     public static String getWKFLogView(String wkfid, String site, String fromdate, String todate) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            
-            try{
-                 if (wkfid.isEmpty()) {
-                    res = st.executeQuery("SELECT * FROM wkf_log  " +
-                    " where wkfl_ts >= " + "'" + fromdate + " 00:00:00" + "'" +
-                    " AND wkfl_ts <= " + "'" + todate  + " 23:59:59" + "'" + 
-                    " order by wkfl_id desc ;" ) ;
-                    } else {
-                    res = st.executeQuery("SELECT * FROM wkf_log  " +
-                    " where wkfl_id = " + "'" + wkfid + "'" +  
-                    " order by wkfl_id desc ;" ) ;    
-                    }
-                 
-                    while (res.next()) {
-                        
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put("detail");
-                        rowArray.put(res.getString("wkfl_id"));
-                        rowArray.put(res.getString("wkfl_job"));
-                        rowArray.put(res.getString("wkfl_desc"));
-                        rowArray.put(res.getString("wkfl_ts"));
-                        rowArray.put(res.getString("wkfl_ref"));
-                        rowArray.put(res.getString("wkfl_messg"));
-                        rowArray.put(res.getString("wkfl_status"));
-                        jsonarray.put(rowArray);
-                    }
-           }
-            catch (SQLException s){
-                 MainFrame.bslog(s);
-             } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
+    JSONArray jsonarray = new JSONArray();
+    boolean hasWkfId = wkfid != null && !wkfid.isEmpty();
+
+    String sql = hasWkfId
+            ? "SELECT * FROM wkf_log WHERE wkfl_id = ? ORDER BY wkfl_id DESC"
+            : "SELECT * FROM wkf_log WHERE wkfl_ts >= ? AND wkfl_ts <= ? ORDER BY wkfl_id DESC";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        if (hasWkfId) {
+            ps.setString(1, wkfid);
+        } else {
+            ps.setString(1, fromdate + " 00:00:00");
+            ps.setString(2, todate + " 23:59:59");
+        }
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                JSONArray rowArray = new JSONArray();
+                rowArray.put("detail");
+                rowArray.put(res.getString("wkfl_id"));
+                rowArray.put(res.getString("wkfl_job"));
+                rowArray.put(res.getString("wkfl_desc"));
+                rowArray.put(res.getString("wkfl_ts"));
+                rowArray.put(res.getString("wkfl_ref"));
+                rowArray.put(res.getString("wkfl_messg"));
+                rowArray.put(res.getString("wkfl_status"));
+                jsonarray.put(rowArray);
             }
         }
-        catch (Exception e){
-            MainFrame.bslog(e);
-            
-        }
-       return jsonarray.toString(); 
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
     }
-    
+
+    return jsonarray.toString();
+}
+
     public static String getWKFLogDetail(String key) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            
-            try{
-                res = st.executeQuery("SELECT * FROM wkfd_log  " +     
-                    " where wkfdl_parentid = " + "'" + key + "'" +
-                    " order by wkfdl_id;" ) ;
-                    
-                 
-                    while (res.next()) {
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put(res.getString("wkfdl_id"));
-                        rowArray.put(res.getString("wkfdl_action"));
-                        rowArray.put(res.getString("wkfdl_messg"));
-                        rowArray.put(res.getString("wkfdl_status"));
-                        jsonarray.put(rowArray);
-                    }
-           }
-            catch (SQLException s){
-                 MainFrame.bslog(s);
-             } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
+    JSONArray jsonarray = new JSONArray();
+    String sql = "SELECT * FROM wkfd_log WHERE wkfdl_parentid = ? ORDER BY wkfdl_id";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, key);
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                JSONArray rowArray = new JSONArray();
+                rowArray.put(res.getString("wkfdl_id"));
+                rowArray.put(res.getString("wkfdl_action"));
+                rowArray.put(res.getString("wkfdl_messg"));
+                rowArray.put(res.getString("wkfdl_status"));
+                jsonarray.put(rowArray);
             }
         }
-        catch (Exception e){
-            MainFrame.bslog(e);
-            
-        }
-       return jsonarray.toString(); 
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
     }
-        
+
+    return jsonarray.toString();
+}
+    
     public static String getAS2LogView(String as2id, String site, String fromdate, String todate) {
     JSONArray jsonarray = new JSONArray();
     boolean hasAs2Id = as2id != null && !as2id.isEmpty();
@@ -5398,340 +5311,252 @@ public class ediData {
 }
 
     public static String getAS2LogDetailDetail(String key) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            
-            try{
-                res = st.executeQuery("SELECT * FROM as2_log  " +     
-                    " where as2l_parent = " + "'" + key + "'" +
-                    " order by as2l_logid;" ) ;
-                    
-                 
-                    while (res.next()) {
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put(res.getString("as2l_logid"));
-                        rowArray.put(res.getString("as2l_parent"));
-                        rowArray.put(res.getString("as2l_messg"));
-                        rowArray.put(res.getString("as2l_status"));
-                        jsonarray.put(rowArray);
-                    }
-           }
-            catch (SQLException s){
-                 MainFrame.bslog(s);
-             } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
+    JSONArray jsonarray = new JSONArray();
+    String sql = "SELECT * FROM as2_log WHERE as2l_parent = ? ORDER BY as2l_logid";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, key);
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                JSONArray rowArray = new JSONArray();
+                rowArray.put(res.getString("as2l_logid"));
+                rowArray.put(res.getString("as2l_parent"));
+                rowArray.put(res.getString("as2l_messg"));
+                rowArray.put(res.getString("as2l_status"));
+                jsonarray.put(rowArray);
             }
         }
-        catch (Exception e){
-            MainFrame.bslog(e);
-            
-        }
-       return jsonarray.toString(); 
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
     }
-    
+
+    return jsonarray.toString();
+}
+
     public static String getAPILogDetailDetail(String key) {
-        JSONArray jsonarray = new JSONArray();
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            
-            try{
-                res = st.executeQuery("SELECT * FROM as2_log  " +     
-                    " where as2l_parent = " + "'" + key + "'" +
-                    " order by as2l_logid;" ) ;
-                    
-                 
-                    while (res.next()) {
-                        JSONArray rowArray = new JSONArray(); 
-                        rowArray.put(res.getString("as2l_logid"));
-                        rowArray.put(res.getString("as2l_parent"));
-                        rowArray.put(res.getString("as2l_messg"));
-                        rowArray.put(res.getString("as2l_status"));
-                        jsonarray.put(rowArray);
-                    }
-           }
-            catch (SQLException s){
-                 MainFrame.bslog(s);
-             } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
+    JSONArray jsonarray = new JSONArray();
+    String sql = "SELECT * FROM as2_log WHERE as2l_parent = ? ORDER BY as2l_logid";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, key);
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                JSONArray rowArray = new JSONArray();
+                rowArray.put(res.getString("as2l_logid"));
+                rowArray.put(res.getString("as2l_parent"));
+                rowArray.put(res.getString("as2l_messg"));
+                rowArray.put(res.getString("as2l_status"));
+                jsonarray.put(rowArray);
             }
         }
-        catch (Exception e){
-            MainFrame.bslog(e);
-            
-        }
-       return jsonarray.toString(); 
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
     }
+
+    return jsonarray.toString();
+}
+
     
     
     public static boolean addUpdateEDIMeta(String id, String type, String key, String value) {
-        if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
-            ArrayList<String[]> list = new ArrayList<String[]>();
-            list.add(new String[]{"id", "addUpdateEDIMeta"});
-            list.add(new String[]{"param1", id});
-            list.add(new String[]{"param2", type});
-            list.add(new String[]{"param3", key});
-            list.add(new String[]{"param4", value});
-            try {
-                return jsonToBoolean(sendServerPost(list, "", null, "dataServEDI"));
-            } catch (IOException ex) {
-                bslog(ex);
-                return false;
-            }
-        }
-        boolean x = false;
+    if (bsmf.MainFrame.remoteDB && !bsmf.MainFrame.isSSHConnected) {
+        ArrayList<String[]> list = new ArrayList<>();
+        list.add(new String[]{"id", "addUpdateEDIMeta"});
+        list.add(new String[]{"param1", id});
+        list.add(new String[]{"param2", type});
+        list.add(new String[]{"param3", key});
+        list.add(new String[]{"param4", value});
         try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-
-                int i = 0;
-                res = st.executeQuery("SELECT edim_value FROM edi_meta where edim_id = " + "'" + id + "'"
-                        + " AND edim_type = " + "'" + type + "'"
-                        + " AND edim_key = " + "'" + key + "'"     
-                        + " ;");
-                while (res.next()) {
-                    i++;
-                }
-
-                if (i == 0) {
-                    st.executeUpdate("insert into edi_meta (edim_id, edim_type, edim_key, edim_value) values ( "
-                            + "'" + id + "'" + ","
-                            + "'" + type + "'" + ","
-                            + "'" + key + "'" + ","
-                            + "'" + value + "'" + ")"
-                            + ";");
-                    x = true;
-                } else {
-                    st.executeUpdate("update edi_meta set "
-                            + " edim_value = " + "'" + value + "'"
-                            + " where edim_id = " + "'" + id + "'" + " and "
-                            + " edim_type = " +  "'" + type + "'" + " and "
-                            + " edim_key = " +  "'" + key + "'"  
-                            + ";");
-                    x = true;
-                }
-            } // if proceed
-            catch (SQLException s) {
-                MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
-            }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
+            return jsonToBoolean(sendServerPost(list, "", null, "dataServEDI"));
+        } catch (IOException ex) {
+            bslog(ex);
+            return false;
         }
-        return x;
     }
+
+    String checkSql = "SELECT 1 FROM edi_meta WHERE edim_id = ? AND edim_type = ? AND edim_key = ?";
+    String insertSql = "INSERT INTO edi_meta (edim_id, edim_type, edim_key, edim_value) VALUES (?, ?, ?, ?)";
+    String updateSql = "UPDATE edi_meta SET edim_value = ? WHERE edim_id = ? AND edim_type = ? AND edim_key = ?";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement checkPs = con.prepareStatement(checkSql)) {
+
+        checkPs.setString(1, id);
+        checkPs.setString(2, type);
+        checkPs.setString(3, key);
+
+        boolean exists;
+        try (ResultSet res = checkPs.executeQuery()) {
+            exists = res.next();
+        }
+
+        if (!exists) {
+            try (PreparedStatement insertPs = con.prepareStatement(insertSql)) {
+                insertPs.setString(1, id);
+                insertPs.setString(2, type);
+                insertPs.setString(3, key);
+                insertPs.setString(4, value);
+                insertPs.executeUpdate();
+            }
+        } else {
+            try (PreparedStatement updatePs = con.prepareStatement(updateSql)) {
+                updatePs.setString(1, value);
+                updatePs.setString(2, id);
+                updatePs.setString(3, type);
+                updatePs.setString(4, key);
+                updatePs.executeUpdate();
+            }
+        }
+        return true;
+
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
+        return false;
+    }
+}
 
     public static String[] updateEDIExport(String key, String keytype) {
-        if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
-            ArrayList<String[]> list = new ArrayList<String[]>();
-            list.add(new String[]{"id", "updateEDIExport"});
-            list.add(new String[]{"param1", key});
-            list.add(new String[]{"param2", keytype});
-            try {
-                return jsonToStringArray(sendServerPost(list, "", null, "dataServEDI"));
-            } catch (IOException ex) {
-                bslog(ex);
-                return new String[]{BlueSeerUtils.ErrorBit, getMessageTag(1016, Thread.currentThread().getStackTrace()[1].getMethodName())};
-            }
-        }
-        
-        String[] x = new String[]{"1",""}; // default failure '1'
+    if (bsmf.MainFrame.remoteDB && !bsmf.MainFrame.isSSHConnected) {
+        ArrayList<String[]> list = new ArrayList<>();
+        list.add(new String[]{"id", "updateEDIExport"});
+        list.add(new String[]{"param1", key});
+        list.add(new String[]{"param2", keytype});
         try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-
-                if (keytype.equals("invoice")) { 
-                st.executeUpdate(" update ship_mstr set sh_export_810 = " + "'0'" +
-                                  " where sh_id = " + "'" + key + "'" + ";" );
-                x = new String[]{"0","invoice export updated"};
-                }
-                if (keytype.equals("asn")) { 
-                st.executeUpdate(" update ship_mstr set sh_export_856 = " + "'0'" +
-                                  " where sh_id = " + "'" + key + "'" + ";" );
-                x = new String[]{"0","asn export updated"};
-                }
-                if (keytype.equals("all")) { 
-                st.executeUpdate(" update ship_mstr set sh_export_856 = '0', sh_export_810 = '0' " +
-                                  " where sh_id = " + "'" + key + "'" + ";" );
-                x = new String[]{"0","all edi export updated for this key"};
-                }
-            } 
-            catch (SQLException s) {
-                MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
-            }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
+            return jsonToStringArray(sendServerPost(list, "", null, "dataServEDI"));
+        } catch (IOException ex) {
+            bslog(ex);
+            return new String[]{BlueSeerUtils.ErrorBit, getMessageTag(1016, Thread.currentThread().getStackTrace()[1].getMethodName())};
         }
-        return x;
     }
+
+    if (keytype == null) {
+        return new String[]{"1", ""};
+    }
+
+    String sql;
+    String successMessage;
+
+    switch (keytype) {
+        case "invoice":
+            sql = "UPDATE ship_mstr SET sh_export_810 = '0' WHERE sh_id = ?";
+            successMessage = "invoice export updated";
+            break;
+        case "asn":
+            sql = "UPDATE ship_mstr SET sh_export_856 = '0' WHERE sh_id = ?";
+            successMessage = "asn export updated";
+            break;
+        case "all":
+            sql = "UPDATE ship_mstr SET sh_export_856 = '0', sh_export_810 = '0' WHERE sh_id = ?";
+            successMessage = "all edi export updated for this key";
+            break;
+        default:
+            return new String[]{"1", ""};
+    }
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, key);
+        ps.executeUpdate();
+        return new String[]{"0", successMessage};
+
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
+        return new String[]{"1", ""};
+    }
+}
 
     public static boolean deleteEDIMeta(String id, String type, String key, String value) {
-        if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
-            ArrayList<String[]> list = new ArrayList<String[]>();
-            list.add(new String[]{"id", "deleteEDIMeta"});
-            list.add(new String[]{"param1", id});
-            list.add(new String[]{"param2", type});
-            list.add(new String[]{"param3", key});
-            list.add(new String[]{"param4", value});
-            try {
-                return jsonToBoolean(sendServerPost(list, "", null, "dataServEDI"));
-            } catch (IOException ex) {
-                bslog(ex);
-                return false;
-            }
-        }
-        boolean x = false;
+    if (bsmf.MainFrame.remoteDB && !bsmf.MainFrame.isSSHConnected) {
+        ArrayList<String[]> list = new ArrayList<>();
+        list.add(new String[]{"id", "deleteEDIMeta"});
+        list.add(new String[]{"param1", id});
+        list.add(new String[]{"param2", type});
+        list.add(new String[]{"param3", key});
+        list.add(new String[]{"param4", value});
         try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            
-            try {
-                if (value.isBlank()) {
-                 st.executeUpdate("delete from edi_meta "
-                            + " where edim_id = " + "'" + id + "'" + " and "
-                            + " edim_type = " +  "'" + type + "'" + " and "
-                            + " edim_key = " +  "'" + key +  ";");   
-                } else {
-                st.executeUpdate("delete from edi_meta "
-                            + " where edim_id = " + "'" + id + "'" + " and "
-                            + " edim_type = " +  "'" + type + "'" + " and "
-                            + " edim_key = " +  "'" + key + "'" + " and "        
-                            + " edim_value = " +  "'" + value + "'"  
-                            + ";");
-                }
-               
-            } // if proceed
-            catch (SQLException s) {
-                MainFrame.bslog(s);
-            } finally {
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
-            }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
+            return jsonToBoolean(sendServerPost(list, "", null, "dataServEDI"));
+        } catch (IOException ex) {
+            bslog(ex);
+            return false;
         }
-        return x;
     }
+
+    boolean hasValue = value != null && !value.isBlank();
+    String sql = hasValue
+            ? "DELETE FROM edi_meta WHERE edim_id = ? AND edim_type = ? AND edim_key = ? AND edim_value = ?"
+            : "DELETE FROM edi_meta WHERE edim_id = ? AND edim_type = ? AND edim_key = ?";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, id);
+        ps.setString(2, type);
+        ps.setString(3, key);
+        if (hasValue) {
+            ps.setString(4, value);
+        }
+
+        ps.executeUpdate();
+        return true;
+
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
+        return false;
+    }
+}
 
     public static boolean addUpdateEDIMetaMulti(ArrayList<String[]> list) {
-        boolean x = false;
-        try {
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-                int i = 0;
-                for (String[] s : list) {  // id, type, key, value
-                i = 0;
-                
-                res = st.executeQuery("SELECT edim_value FROM edi_meta where edim_id = " + "'" + s[0] + "'"
-                        + " AND edim_type = " + "'" + s[1] + "'"
-                        + " AND edim_key = " + "'" + s[2] + "'"     
-                        + " ;");
-                while (res.next()) {
-                    i++;
-                }
-
-                if (i == 0) {
-                    st.executeUpdate("insert into edi_meta (edim_id, edim_type, edim_key, edim_value) values ( "
-                            + "'" + s[0] + "'" + ","
-                            + "'" + s[1] + "'" + ","
-                            + "'" + s[2] + "'" + ","
-                            + "'" + s[3] + "'" + ")"
-                            + ";");
-                    x = true;
-                } else {
-                    st.executeUpdate("update edi_meta set "
-                            + " edim_value = " + "'" + s[3] + "'"
-                            + " where edim_id = " + "'" + s[0] + "'" + " and "
-                            + " edim_type = " +  "'" + s[1] + "'" + " and "
-                            + " edim_key = " +  "'" + s[2] + "'"  
-                            + ";");
-                    x = true;
-                }
-                } // for loop
-            } 
-            catch (SQLException s) {
-                MainFrame.bslog(s);
-            } finally {
-                if (res != null) {
-                    res.close();
-                }
-                if (st != null) {
-                    st.close();
-                }
-                con.close();
-            }
-        } catch (Exception e) {
-            MainFrame.bslog(e);
-        }
-        return x;
+    if (list == null || list.isEmpty()) {
+        return false;
     }
+
+    String checkSql = "SELECT 1 FROM edi_meta WHERE edim_id = ? AND edim_type = ? AND edim_key = ?";
+    String insertSql = "INSERT INTO edi_meta (edim_id, edim_type, edim_key, edim_value) VALUES (?, ?, ?, ?)";
+    String updateSql = "UPDATE edi_meta SET edim_value = ? WHERE edim_id = ? AND edim_type = ? AND edim_key = ?";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement checkPs = con.prepareStatement(checkSql);
+         PreparedStatement insertPs = con.prepareStatement(insertSql);
+         PreparedStatement updatePs = con.prepareStatement(updateSql)) {
+
+        for (String[] s : list) { // id, type, key, value
+            checkPs.setString(1, s[0]);
+            checkPs.setString(2, s[1]);
+            checkPs.setString(3, s[2]);
+
+            boolean exists;
+            try (ResultSet res = checkPs.executeQuery()) {
+                exists = res.next();
+            }
+
+            if (!exists) {
+                insertPs.setString(1, s[0]);
+                insertPs.setString(2, s[1]);
+                insertPs.setString(3, s[2]);
+                insertPs.setString(4, s[3]);
+                insertPs.executeUpdate();
+            } else {
+                updatePs.setString(1, s[3]);
+                updatePs.setString(2, s[0]);
+                updatePs.setString(3, s[1]);
+                updatePs.setString(4, s[2]);
+                updatePs.executeUpdate();
+            }
+        }
+        return true;
+
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
+        return false;
+    }
+}
 
     
     public static String getEDIMetaValue(String id, String type, String key) {
@@ -5757,198 +5582,144 @@ public class ediData {
     }   
     
     public static ArrayList<String[]> getEDIMetaValueAll(String id, String type) {
-         ArrayList<String[]> r = new ArrayList<String[]>();
-         
-         try{
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
+    ArrayList<String[]> r = new ArrayList<>();
+    String sql = "SELECT edim_key, edim_value FROM edi_meta WHERE edim_id = ? AND edim_type = ? ORDER BY edim_key";
 
-                res = st.executeQuery("select edim_key, edim_value from edi_meta where " +
-                        " edim_id = " + "'" + id + "'" + " AND " +
-                        " edim_type = " + "'" + type + "'" + 
-                        " order by edim_key;" );
-               while (res.next()) {
-                r.add(new String[]{res.getString("edim_key"), res.getString("edim_value")});                    
-                }
-               
-           }
-            catch (SQLException s){
-                MainFrame.bslog(s);
-            } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, id);
+        ps.setString(2, type);
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                r.add(new String[]{res.getString("edim_key"), res.getString("edim_value")});
+            }
         }
-        }
-        catch (Exception e){
-            MainFrame.bslog(e);
-        }
-        return r;
-        
-    }   
-    
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
+    }
+
+    return r;
+}
+
     public static ArrayList<String[]> getEDIMetaValueAll(String id) {
-        if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
-            ArrayList<String[]> list = new ArrayList<String[]>();
-            list.add(new String[]{"id", "getEDIMetaValueAll"});
-            list.add(new String[]{"param1", id});
-            try {
-                return jsonToArrayListStringArray(sendServerPost(list, "", null, "dataServEDI"));
-            } catch (IOException ex) {
-                bslog(ex);
-                return null;
-            }
-        } 
-        
-        ArrayList<String[]> r = new ArrayList<String[]>();
-         
-         try{
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
+    if (bsmf.MainFrame.remoteDB && !bsmf.MainFrame.isSSHConnected) {
+        ArrayList<String[]> list = new ArrayList<>();
+        list.add(new String[]{"id", "getEDIMetaValueAll"});
+        list.add(new String[]{"param1", id});
+        try {
+            return jsonToArrayListStringArray(sendServerPost(list, "", null, "dataServEDI"));
+        } catch (IOException ex) {
+            bslog(ex);
+            return null;
+        }
+    }
 
-                res = st.executeQuery("select * from edi_meta where " +
-                        " edim_id = " + "'" + id + "'" + 
-                        " order by edim_type;" );
-               while (res.next()) {
-                r.add(new String[]{res.getString("edim_id"), res.getString("edim_type"), res.getString("edim_key"), res.getString("edim_value")});                    
-                }
-               
-           }
-            catch (SQLException s){
-                MainFrame.bslog(s);
-            } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
+    ArrayList<String[]> r = new ArrayList<>();
+    String sql = "SELECT edim_id, edim_type, edim_key, edim_value FROM edi_meta WHERE edim_id = ? ORDER BY edim_type";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, id);
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                r.add(new String[]{
+                    res.getString("edim_id"),
+                    res.getString("edim_type"),
+                    res.getString("edim_key"),
+                    res.getString("edim_value")
+                });
+            }
         }
-        }
-        catch (Exception e){
-            MainFrame.bslog(e);
-        }
-        return r;
-        
-    }   
-    
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
+    }
+
+    return r;
+}
+
     public static ArrayList<String[]> getEDIMetaValueDetail(String id, String line) {
-        if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
-            ArrayList<String[]> list = new ArrayList<String[]>();
-            list.add(new String[]{"id", "getEDIMetaValueDetail"});
-            list.add(new String[]{"param1", id});
-            list.add(new String[]{"param2", line});
-            try {
-                return jsonToArrayListStringArray(sendServerPost(list, "", null, "dataServEDI"));
-            } catch (IOException ex) {
-                bslog(ex);
-                return null;
+    if (bsmf.MainFrame.remoteDB && !bsmf.MainFrame.isSSHConnected) {
+        ArrayList<String[]> list = new ArrayList<>();
+        list.add(new String[]{"id", "getEDIMetaValueDetail"});
+        list.add(new String[]{"param1", id});
+        list.add(new String[]{"param2", line});
+        try {
+            return jsonToArrayListStringArray(sendServerPost(list, "", null, "dataServEDI"));
+        } catch (IOException ex) {
+            bslog(ex);
+            return null;
+        }
+    }
+
+    ArrayList<String[]> r = new ArrayList<>();
+    String sql = "SELECT edim_id, edim_type, edim_key, edim_value FROM edi_meta WHERE edim_id = ? AND edim_type = ? ORDER BY edim_key";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, id);
+        ps.setString(2, "detail:" + line);
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                r.add(new String[]{
+                    res.getString("edim_id"),
+                    res.getString("edim_type"),
+                    res.getString("edim_key"),
+                    res.getString("edim_value")
+                });
             }
-        }  
-        
-        ArrayList<String[]> r = new ArrayList<String[]>();
-         
-         try{
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-                line = "detail:" + line;
-                
-                res = st.executeQuery("select * from edi_meta where " +
-                        " edim_id = " + "'" + id + "'" +  " AND " +
-                        " edim_type = " + "'" +  line + "'" +
-                        " order by edim_key;" );
-               while (res.next()) {
-                r.add(new String[]{res.getString("edim_id"), res.getString("edim_type"), res.getString("edim_key"), res.getString("edim_value")});                    
-                }
-               
-           }
-            catch (SQLException s){
-                MainFrame.bslog(s);
-            } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
         }
-        }
-        catch (Exception e){
-            MainFrame.bslog(e);
-        }
-        return r;
-        
-    }   
-    
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
+    }
+
+    return r;
+}
+
     public static ArrayList<String[]> getEDIMetaValueHeader(String id) {
-        if (bsmf.MainFrame.remoteDB && ! bsmf.MainFrame.isSSHConnected) {
-            ArrayList<String[]> list = new ArrayList<String[]>();
-            list.add(new String[]{"id", "getEDIMetaValueHeader"});
-            list.add(new String[]{"param1", id});
-            try {
-                return jsonToArrayListStringArray(sendServerPost(list, "", null, "dataServEDI"));
-            } catch (IOException ex) {
-                bslog(ex);
-                return null;
+    if (bsmf.MainFrame.remoteDB && !bsmf.MainFrame.isSSHConnected) {
+        ArrayList<String[]> list = new ArrayList<>();
+        list.add(new String[]{"id", "getEDIMetaValueHeader"});
+        list.add(new String[]{"param1", id});
+        try {
+            return jsonToArrayListStringArray(sendServerPost(list, "", null, "dataServEDI"));
+        } catch (IOException ex) {
+            bslog(ex);
+            return null;
+        }
+    }
+
+    ArrayList<String[]> r = new ArrayList<>();
+    String sql = "SELECT edim_id, edim_type, edim_key, edim_value FROM edi_meta " +
+                 "WHERE edim_id = ? AND edim_type NOT LIKE 'detail%' ORDER BY edim_key";
+
+    try (Connection con = (ds != null) ? ds.getConnection() : DriverManager.getConnection(url + db, user, pass);
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setString(1, id);
+
+        try (ResultSet res = ps.executeQuery()) {
+            while (res.next()) {
+                r.add(new String[]{
+                    res.getString("edim_id"),
+                    res.getString("edim_type"),
+                    res.getString("edim_key"),
+                    res.getString("edim_value")
+                });
             }
-        }   
-        
-        ArrayList<String[]> r = new ArrayList<String[]>();
-         
-         try{
-            
-            Connection con = null;
-            if (ds != null) {
-              con = ds.getConnection();
-            } else {
-              con = DriverManager.getConnection(url + db, user, pass);  
-            }
-            Statement st = con.createStatement();
-            ResultSet res = null;
-            try {
-               
-                
-                res = st.executeQuery("select * from edi_meta where " +
-                        " edim_id = " + "'" + id + "'" +  " AND " +
-                        " not edim_type like 'detail%' "  +
-                        " order by edim_key;" );
-               while (res.next()) {
-                r.add(new String[]{res.getString("edim_id"), res.getString("edim_type"), res.getString("edim_key"), res.getString("edim_value")});                    
-                }
-               
-           }
-            catch (SQLException s){
-                MainFrame.bslog(s);
-            } finally {
-               if (res != null) res.close();
-               if (st != null) st.close();
-               con.close();
         }
-        }
-        catch (Exception e){
-            MainFrame.bslog(e);
-        }
-        return r;
-        
-    }   
+    } catch (SQLException e) {
+        MainFrame.bslog(e);
+    }
+
+    return r;
+}
+   
      
     
     public static String[] getEDIMetaValueAsRow(String id, boolean excludedetail) {
